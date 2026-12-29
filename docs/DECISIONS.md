@@ -52,6 +52,12 @@ Follow the Plant Care App community template in Figma, chosen by the owner. Valu
 - `expo-font` and `@expo-google-fonts/dm-sans`: the template's font, bundled with the app
 - `@expo/vector-icons`: Feather icons, close to the template's
 
+## ME-023: APK builds
+**Status: Approved.**
+The APK is built with EAS Build on the owner's free Expo plan, using the `preview` profile in `eas.json`. The Android ID is `com.rkchellah.me`; changing it would make Android treat the app as a different one. Expo stores the signing key, which every later version needs in order to install over this one.
+
+Android's automatic backup is off (`allowBackup: false`) so scripts are not copied to a Google account. Uninstalling the app therefore deletes saved scripts.
+
 ## Open decisions
 - Routing
 - Test tools beyond Node's built-in runner

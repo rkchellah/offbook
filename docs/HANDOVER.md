@@ -11,7 +11,7 @@ The repository contains an Expo SDK 58 TypeScript app with four screens: script 
 The first release covers pasted scripts, front-camera recording with a scrolling script, basic reading controls, playback, retake, and saving to the gallery. No AI and no ads.
 
 ## Next step
-1. Run the app on the owner's phone and record results for M45 and M46.
+1. Install the APK (`npx eas-cli@latest build -p android --profile preview`) on the owner's phone and record results for M45 and M46.
 2. Owner reviews the screens (M43).
 3. Finish Phase 2.
 
