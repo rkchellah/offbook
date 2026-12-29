@@ -19,6 +19,9 @@ Differences from the template:
 - No bottom tab bar, because the app has one main area
 - No plant artwork; the result screen plays the take where the template has a photo
 
+## Logo
+Provisional, awaiting owner review. A camera lens above three script lines, white on dark green `#3E7A14`; it also reads as a person speaking. Files: `assets/icon.png` and the two `assets/android-icon-*` images used by Android's adaptive and themed icons.
+
 ## Principles
 - The script is the most important thing on the recording screen.
 - Text sits in a narrow block close to the front camera so the reader's eyes stay near the lens.
