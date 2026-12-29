@@ -1,4 +1,5 @@
-const WORDS_PER_MINUTE = 140;
+/** Words per minute: a calm speaking pace, a little slower than conversation. */
+export const DEFAULT_PACE = 120;
 
 export function countWords(text: string): number {
   return text.trim().split(/\s+/).filter(Boolean).length;
@@ -7,7 +8,7 @@ export function countWords(text: string): number {
 export function readingTime(text: string): string {
   const words = countWords(text);
   if (words === 0) return 'Empty';
-  const minutes = words / WORDS_PER_MINUTE;
+  const minutes = words / DEFAULT_PACE;
   return minutes < 1 ? 'Under 1 min' : `About ${Math.round(minutes)} min`;
 }
 

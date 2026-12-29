@@ -2,8 +2,18 @@ import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo
 import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button } from '../../components/Button';
+import {
+  Animated,
+  AppState,
+  BackHandler,
+  Linking,
+  PanResponder,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Button, type IconName } from '../../components/Button';
 import { colors, fonts, radius, space, type } from '../../theme';
 import {
   DEFAULT_SETTINGS,
@@ -12,10 +22,27 @@ import {
   type ReadingSettings,
   type Script,
 } from '../scripts/scriptStore';
-import { changeFontSize, changeSpeed, formatTime } from './scroll';
+import { countWords } from '../scripts/scriptText';
+import {
+  changeFontSize,
+  changePace,
+  formatTime,
+  readingSeconds,
+  scriptPosition,
+  scriptTop,
+} from './scroll';
 import { ScrollingScript } from './ScrollingScript';
+import { TestPlayback } from './TestPlayback';
 
 export type Take = { uri: string; seconds: number; bytes: number; note: string };
+
+const TEST_SECONDS = 10;
+const SCRIPT_TOP = space.top - 8;
+const BAR_HEIGHT = 76;
+const CONTROLS_TOP = 16;
+const CONTROLS_BOTTOM = space.bottom + 12;
+/** Height of the bottom controls with the settings closed, as they are while recording. */
+const CONTROLS_HEIGHT = CONTROLS_TOP + BAR_HEIGHT + CONTROLS_BOTTOM;
 
 type Stage = 'ready' | 'countdown' | 'recording';
 type Props = { script: Script; onClose: () => void; onTake: (take: Take) => void };
@@ -36,6 +63,43 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
   const [seconds, setSeconds] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [message, setMessage] = useState('');
+  const [adjusting, setAdjusting] = useState(false);
+  const [testing, setTesting] = useState(false);
+  const [testUri, setTestUri] = useState<string | null>(null);
+  const [retest, setRetest] = useState(false);
+
+  const [screenHeight, setScreenHeight] = useState(0);
+  const [scriptHeight, setScriptHeight] = useState(0);
+  const [controlsHeight, setControlsHeight] = useState(CONTROLS_HEIGHT);
+  const free = screenHeight - SCRIPT_TOP - scriptHeight;
+  const travel = Math.max(0, free - CONTROLS_HEIGHT);
+  const room = Math.max(0, free - controlsHeight);
+
+  // The drag handler is created once, so it reads current values from here.
+  const latest = useRef({ stage, settings, travel, room });
+  latest.current = { stage, settings, travel, room };
+  const top = useRef(new Animated.Value(0)).current;
+  const dragStart = useRef(0);
+
+  useEffect(() => {
+    top.setValue(scriptTop(settings.position, travel, room));
+  }, [settings.position, travel, room, top]);
+
+  const drag = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, move) =>
+        latest.current.stage === 'ready' && Math.abs(move.dy) > 4,
+      onPanResponderGrant: () => {
+        const now = latest.current;
+        dragStart.current = scriptTop(now.settings.position, now.travel, now.room);
+      },
+      onPanResponderMove: (_, move) => {
+        top.setValue(scriptTop(1, dragStart.current + move.dy, latest.current.room));
+      },
+      onPanResponderRelease: (_, move) => moveTo(dragStart.current + move.dy),
+      onPanResponderTerminate: (_, move) => moveTo(dragStart.current + move.dy),
+    }),
+  ).current;
 
   useEffect(() => {
     // The defaults are fine if saved settings cannot be read.
@@ -72,6 +136,26 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
     return () => subscription.remove();
   }, [stage, onClose]);
 
+  function moveTo(target: number) {
+    const now = latest.current;
+    const end = scriptTop(1, target, now.room);
+    top.setValue(end);
+    change({ ...now.settings, position: scriptPosition(end, now.travel) });
+  }
+
+  function start(test: boolean) {
+    setAdjusting(false);
+    setMessage('');
+    setTesting(test);
+    setCount(3);
+    setStage('countdown');
+  }
+
+  function closeTest() {
+    setTestUri(null);
+    setTesting(false);
+  }
+
   function change(next: ReadingSettings) {
     setSettings(next);
     saveSettings(next).catch(() => {});
@@ -85,8 +169,18 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
     setStage('recording');
     setScrolling(true);
     try {
-      const video = await cameraRef.current?.recordAsync();
+      const video = await cameraRef.current?.recordAsync(
+        testing ? { maxDuration: TEST_SECONDS } : undefined,
+      );
       if (!video) throw new Error('The camera returned no video.');
+      if (testing) {
+        setScrolling(false);
+        setAttempt((n) => n + 1);
+        setCameraReady(false); // The camera closes while the test plays.
+        setStage('ready');
+        setTestUri(video.uri);
+        return;
+      }
       onTake({ uri: video.uri, note: note.current, ...progress.current });
     } catch (error) {
       setScrolling(false);
@@ -120,8 +214,23 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
     );
   }
 
+  if (testUri) {
+    return (
+      <TestPlayback
+        uri={testUri}
+        onBack={closeTest}
+        onAgain={() => {
+          setTestUri(null);
+          setRetest(true);
+        }}
+      />
+    );
+  }
+
+  const length = formatTime(readingSeconds(countWords(script.body), settings.pace));
+
   return (
-    <View style={styles.screen}>
+    <View style={styles.screen} onLayout={(event) => setScreenHeight(event.nativeEvent.layout.height)}>
       <StatusBar style="light" />
       <CameraView
         ref={cameraRef}
@@ -129,7 +238,13 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
         facing="front"
         mode="video"
         videoQuality="1080p"
-        onCameraReady={() => setCameraReady(true)}
+        onCameraReady={() => {
+          setCameraReady(true);
+          if (retest) {
+            setRetest(false);
+            start(true);
+          }
+        }}
         onMountError={(event) => setMessage(`Camera failed: ${event.message}`)}
         onRecordingProgress={(event) => {
           // Reported about twice a second.
@@ -138,36 +253,59 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
         }}
       />
 
-      {/* First on the screen so that the text sits next to the front camera. */}
-      <Pressable
-        style={styles.script}
-        disabled={stage !== 'recording'}
-        onPress={() => setScrolling((on) => !on)}
-        accessibilityRole="button"
-        accessibilityLabel={scrolling ? 'Pause script' : 'Resume script'}
+      <Animated.View
+        style={[styles.script, { transform: [{ translateY: top }] }]}
+        onLayout={(event) => setScriptHeight(event.nativeEvent.layout.height)}
+        {...drag.panHandlers}
       >
-        <ScrollingScript
-          key={attempt}
-          text={script.body}
-          speed={settings.speed}
-          fontSize={settings.fontSize}
-          running={scrolling}
-        />
-      </Pressable>
-      {stage === 'recording' && !scrolling && (
-        <Text style={styles.hint}>Script paused. Tap it to continue.</Text>
-      )}
+        <Pressable
+          style={styles.scriptBox}
+          onPress={() => {
+            if (stage === 'recording') setScrolling((on) => !on);
+          }}
+          accessibilityRole="button"
+          accessibilityLabel={
+            stage !== 'recording' ? 'Script' : scrolling ? 'Pause script' : 'Resume script'
+          }
+          accessibilityActions={
+            stage === 'ready'
+              ? [
+                  { name: 'up', label: 'Move script up' },
+                  { name: 'down', label: 'Move script down' },
+                ]
+              : []
+          }
+          onAccessibilityAction={(event) => {
+            const step = event.nativeEvent.actionName === 'up' ? -60 : 60;
+            moveTo(scriptTop(settings.position, travel, room) + step);
+          }}
+        >
+          <ScrollingScript
+            key={attempt}
+            text={script.body}
+            pace={settings.pace}
+            fontSize={settings.fontSize}
+            running={scrolling}
+          />
+        </Pressable>
+        {/* Always takes up space, so the script does not move when recording starts. */}
+        <Text style={styles.hint}>
+          {stage === 'ready' && `Drag to move. Takes ${length}.`}
+          {stage === 'recording' && !scrolling && 'Script paused. Tap it to continue.'}
+        </Text>
+      </Animated.View>
 
-      {stage === 'countdown' && <Text style={styles.count}>{count}</Text>}
-
-      <View style={styles.controls}>
+      <View
+        style={styles.controls}
+        onLayout={(event) => setControlsHeight(event.nativeEvent.layout.height)}
+      >
         {message !== '' && <Text style={styles.message}>{message}</Text>}
-        {stage === 'ready' && (
+        {stage === 'ready' && adjusting && (
           <View style={styles.settings}>
             <Stepper
-              name="Speed"
-              value={settings.speed}
-              onStep={(by) => change({ ...settings, speed: changeSpeed(settings.speed, by) })}
+              name="Words a minute"
+              value={settings.pace}
+              onStep={(by) => change({ ...settings, pace: changePace(settings.pace, by) })}
             />
             <Stepper
               name="Text size"
@@ -178,29 +316,73 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
         )}
         <View style={styles.bar}>
           <View style={styles.side}>
-            {stage === 'ready' && <Button label="Close" icon="x" iconOnly kind="camera" onPress={onClose} />}
+            {stage === 'ready' && (
+              <>
+                <Control label="Close" icon="x" onPress={onClose} />
+                <Control label="Adjust" icon="sliders" onPress={() => setAdjusting((on) => !on)} />
+              </>
+            )}
             {stage === 'countdown' && (
-              <Button label="Cancel" kind="camera" onPress={() => setStage('ready')} />
+              <Control label="Cancel" icon="x" onPress={() => setStage('ready')} />
+            )}
+            {stage === 'recording' && (
+              <>
+                <Control
+                  label="Slower"
+                  icon="minus"
+                  onPress={() => change({ ...settings, pace: changePace(settings.pace, -1) })}
+                />
+                <Control
+                  label="Faster"
+                  icon="plus"
+                  onPress={() => change({ ...settings, pace: changePace(settings.pace, 1) })}
+                />
+              </>
             )}
           </View>
           <Pressable
-            style={[styles.shutter, (stage === 'countdown' || !cameraReady) && styles.faded]}
+            style={[styles.shutter, !cameraReady && styles.faded]}
             disabled={stage === 'countdown' || !cameraReady}
             onPress={() => {
               if (stage === 'recording') return cameraRef.current?.stopRecording();
-              setCount(3);
-              setStage('countdown');
+              start(false);
             }}
             accessibilityRole="button"
             accessibilityLabel={stage === 'recording' ? 'Stop recording' : 'Start recording'}
           >
-            <View style={stage === 'recording' ? styles.stop : styles.start} />
+            {stage === 'countdown' ? (
+              <Text style={styles.count}>{count}</Text>
+            ) : (
+              <View style={stage === 'recording' ? styles.stop : styles.start} />
+            )}
           </Pressable>
-          <View style={styles.side}>
-            {stage === 'recording' && <Text style={styles.time}>{formatTime(seconds)}</Text>}
+          <View style={[styles.side, styles.right]}>
+            {stage === 'ready' && (
+              <Control label="Test" icon="eye" disabled={!cameraReady} onPress={() => start(true)} />
+            )}
+            {stage === 'countdown' && testing && <Text style={styles.time}>Test</Text>}
+            {stage === 'recording' && (
+              <View>
+                <Text style={styles.time}>{formatTime(seconds)}</Text>
+                <Text style={styles.controlName}>
+                  {testing ? `Test, ${TEST_SECONDS} sec` : `${settings.pace} a min`}
+                </Text>
+              </View>
+            )}
           </View>
         </View>
       </View>
+    </View>
+  );
+}
+
+type ControlProps = { label: string; icon: IconName; disabled?: boolean; onPress: () => void };
+
+function Control({ label, icon, disabled, onPress }: ControlProps) {
+  return (
+    <View style={styles.control}>
+      <Button label={label} icon={icon} iconOnly kind="camera" disabled={disabled} onPress={onPress} />
+      <Text style={styles.controlName} importantForAccessibility="no">{label}</Text>
     </View>
   );
 }
@@ -229,32 +411,28 @@ const styles = StyleSheet.create({
     padding: space.page,
     backgroundColor: colors.white,
   },
-  script: {
-    marginTop: space.top - 8,
-    marginHorizontal: 28,
-    padding: 12,
-    borderRadius: radius.button,
-    backgroundColor: colors.overlay,
-  },
-  hint: { marginTop: 8, textAlign: 'center', color: colors.white, fontSize: 14, fontFamily: fonts.regular },
-  count: {
-    position: 'absolute',
-    top: '48%',
-    width: '100%',
+  script: { marginTop: SCRIPT_TOP, marginHorizontal: 28 },
+  scriptBox: { padding: 12, borderRadius: radius.button, backgroundColor: colors.overlay },
+  hint: {
+    height: 26,
+    paddingTop: 6,
     textAlign: 'center',
     color: colors.white,
-    fontSize: 96,
-    fontFamily: fonts.bold,
+    fontSize: 14,
+    fontFamily: fonts.regular,
+    textShadowColor: 'rgba(0,0,0,0.8)',
+    textShadowRadius: 4,
   },
+  count: { color: colors.white, fontSize: 36, fontFamily: fonts.bold },
   controls: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
     gap: 20,
-    paddingTop: 16,
+    paddingTop: CONTROLS_TOP,
     paddingHorizontal: space.page,
-    paddingBottom: space.bottom + 12,
+    paddingBottom: CONTROLS_BOTTOM,
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
   message: { color: colors.white, fontSize: 16, fontFamily: fonts.regular, textAlign: 'center' },
@@ -269,8 +447,16 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: fonts.bold,
   },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  side: { width: 90, alignItems: 'center' },
+  bar: {
+    height: BAR_HEIGHT,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  side: { flex: 1, flexDirection: 'row', gap: 12 },
+  right: { justifyContent: 'flex-end' },
+  control: { alignItems: 'center', gap: 4 },
+  controlName: { color: colors.white, fontSize: 14, fontFamily: fonts.regular, textAlign: 'center' },
   shutter: {
     width: 72,
     height: 72,
@@ -283,5 +469,5 @@ const styles = StyleSheet.create({
   faded: { opacity: 0.4 },
   start: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white },
   stop: { width: 28, height: 28, borderRadius: 6, backgroundColor: '#E5392F' },
-  time: { color: colors.white, fontSize: 18, fontFamily: fonts.bold },
+  time: { color: colors.white, fontSize: 18, fontFamily: fonts.bold, textAlign: 'center' },
 });

@@ -3,7 +3,7 @@ A teleprompter for Android: paste a script, read it on screen, and record yourse
 
 This is a personal app. The teleprompter apps the owner tried were full of ads, awkward to use, or built around poor AI features. Me does the basic job only: no ads and no AI.
 
-**Early test stage.** The main screens are built: scripts, editor, recording, and take result. Nothing has been run on a phone yet. The first-release list below describes intended behavior. Status lives in [docs/CHECKLIST.md](docs/CHECKLIST.md).
+**Early test stage.** The main screens are built: scripts, editor, recording, and take result. The first APK has been tried on the owner's phone; detailed checks are still open. The first-release list below describes intended behavior. Status lives in [docs/CHECKLIST.md](docs/CHECKLIST.md).
 
 ## First release
 **"I can read a script while looking at the camera and get a usable video in my gallery."**

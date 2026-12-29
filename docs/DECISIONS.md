@@ -58,7 +58,14 @@ The APK is built with EAS Build on the owner's free Expo plan, using the `previe
 
 Android's automatic backup is off (`allowBackup: false`) so scripts are not copied to a Google account. Uninstalling the app therefore deletes saved scripts.
 
+## ME-024: Reading pace, script position, and test clip
+**Status: Requested by the owner; details provisional.**
+- Pace is set in words per minute and can be changed before and during a recording.
+- The script can be dragged from the top of the screen to just above the record button. It is locked while recording, and the position is remembered.
+- Test records 10 seconds with the script running, then plays it back so the owner can see whether the reading shows. Test clips are not saved to the gallery. They stay in the app's cache until Android clears it.
+
 ## Open decisions
+- Deleting test clips and discarded takes at once, which needs `expo-file-system`
 - Routing
 - Test tools beyond Node's built-in runner
 - Video resolution and maximum take length

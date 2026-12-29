@@ -1,6 +1,6 @@
 # Me architecture
 
-Script storage, recording, scrolling, playback, and gallery saving are implemented. Nothing has been verified on a phone.
+Script storage, recording, scrolling, playback, and gallery saving are implemented. The owner has run the first APK; detailed phone checks are still open.
 
 ## Flow
 ```
@@ -17,11 +17,11 @@ Expo documentation says recordings are written to the app's cache. Android can c
 Only one camera preview can be active at a time. Unmount the camera when leaving the recording screen.
 
 ## Scrolling
-Scroll position is based on elapsed time and speed, not frame count, so a slow frame does not change the reading pace. The animation runs on the native thread. Pausing the scroll does not pause the recording. Keep this logic separate from the screen so it can be tested.
+Pace is in words per minute. Scroll speed is worked out from the text's height and word count, so text size does not change the pace. Scroll position is based on elapsed time and speed, not frame count, so a slow frame does not change the reading pace. The animation runs on the native thread. Pausing the scroll does not pause the recording. Keep this logic separate from the screen so it can be tested.
 
 ## Data
 - Script: id, title, text, created and updated times
-- Reading settings: speed and text size; text position is planned
+- Reading settings: words per minute, text size, and script position
 
 There is no backend. Scripts and videos are not sent over the network, and script text is not logged.
 

@@ -26,14 +26,14 @@ Milestones M01-M40 belonged to the superseded finance plan and are available in 
 
 ## Phase 2: First release
 - [ ] M47 (built, not yet verified on a phone) Scripts: paste, edit, save, and delete with confirmation. Scripts survive an app restart.
-- [ ] M48 (speed, text size, pause, and remembered settings built; text position not built) Reading controls: scroll speed, text size, text position, and tap to pause or resume. Settings are remembered.
+- [ ] M48 (built; owner found the first version too fast, new version not yet verified on a phone) Reading controls: words per minute, text size, text position, 10-second position test, and tap to pause or resume. Settings are remembered.
 - [ ] M49 (built, not yet verified on a phone) Recording flow: countdown, record, stop, and elapsed time.
 - [ ] M50 (built, not yet verified on a phone) Review: play back, save to gallery, or retake. Never discard a take without confirmation.
 - [ ] M51 Handle denied permissions, failed saves, low storage, and interrupted recordings, using the M46 results.
-- [ ] M52 (APK built 2026-12-29; not yet installed) Build a sideloaded APK and complete a real recording from pasted script to gallery.
+- [ ] M52 (first APK installed by the owner 2026-12-29; full recording to gallery not yet reported) Build a sideloaded APK and complete a real recording from pasted script to gallery.
 
 ## Later
 - [ ] M53 Owner chooses the next features after using the first release.
 
 ## Verification
-On 2026-12-29: 10 logic tests, the type check, the Android JavaScript bundle, and Expo Doctor (20 checks) passed. The screens were also checked in a temporary browser preview with a fake camera, fake storage, and a generated test video, so real recording, playback of a real take, keep-awake, gallery saving, and SQLite are untested. Nothing has been run on a phone or emulator. An APK was built with EAS Build but has not been installed yet.
+On 2026-12-29: 13 logic tests, the type check, the Android JavaScript bundle, and Expo Doctor (20 checks) passed. The screens were also checked in a temporary browser preview with a fake camera, fake storage, and a generated test video, so real recording, playback of a real take, keep-awake, gallery saving, and SQLite are untested. The owner installed the first APK and found the UI clean but the script too fast (BUG_LOG.md). The pace, drag, and test-clip changes made after that have only been checked in the browser preview.

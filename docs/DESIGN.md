@@ -30,13 +30,14 @@ Differences from the template:
 List of saved scripts and one clear action to add a script. Empty state: prompt to paste the first script.
 
 ### Script editor
-Title and text, with paste as the main path. Shows estimated reading time at the current speed. Deleting asks for confirmation.
+Title and text, with paste as the main path. Shows estimated reading time at the default pace. Deleting asks for confirmation.
 
 ### Record
 Full-screen front-camera preview with the script near the top.
-- Before recording: speed, text size, text position, and record
+- Before recording: drag the script to move it, Adjust (words per minute and text size), Test, and record. The time the script takes is shown under it.
+- Test: a 10-second clip that plays straight back and is not saved
 - Countdown: script visible, scroll not started
-- Recording: elapsed time, stop, and tap the script to pause or resume the scroll; other controls hidden
+- Recording: elapsed time, stop, slower, faster, and tap the script to pause or resume the scroll; other controls hidden
 
 ### Review
 Play the take, then save or retake. Retake warns before discarding an unsaved take. Show clear success and failure messages when saving.

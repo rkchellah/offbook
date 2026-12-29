@@ -11,7 +11,7 @@ test('words are counted across spaces and new lines', () => {
 test('reading time covers empty, short and long scripts', () => {
   assert.equal(readingTime(''), 'Empty');
   assert.equal(readingTime('hello there'), 'Under 1 min');
-  assert.equal(readingTime('word '.repeat(700)), 'About 5 min');
+  assert.equal(readingTime('word '.repeat(700)), 'About 6 min');
 });
 
 test('a missing title comes from the first line with text', () => {

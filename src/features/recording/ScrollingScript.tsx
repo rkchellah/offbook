@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { fonts } from '../../theme';
-import { endOffset, remainingMs } from './scroll';
+import { countWords } from '../scripts/scriptText';
+import { endOffset, remainingMs, scrollSpeed } from './scroll';
 
 const VISIBLE_LINES = 5;
 
-type Props = { text: string; speed: number; fontSize: number; running: boolean };
+type Props = { text: string; pace: number; fontSize: number; running: boolean };
 
 /**
  * Scrolls on the native thread so that work in JavaScript does not make the text stutter.
  * Remount with a new key to return to the start.
  */
-export function ScrollingScript({ text, speed, fontSize, running }: Props) {
+export function ScrollingScript({ text, pace, fontSize, running }: Props) {
   const lineHeight = Math.round(fontSize * 1.4);
   const position = useRef(new Animated.Value(0)).current;
   const offset = useRef(0);
@@ -20,6 +21,7 @@ export function ScrollingScript({ text, speed, fontSize, running }: Props) {
   useEffect(() => {
     if (!running || textHeight === 0) return;
     const end = endOffset(textHeight, lineHeight);
+    const speed = scrollSpeed(textHeight, countWords(text), pace);
     Animated.timing(position, {
       toValue: -end,
       duration: remainingMs(offset.current, end, speed),
@@ -31,7 +33,7 @@ export function ScrollingScript({ text, speed, fontSize, running }: Props) {
         offset.current = -value;
       });
     };
-  }, [running, speed, textHeight, lineHeight, position]);
+  }, [running, text, pace, textHeight, lineHeight, position]);
 
   return (
     <View style={[styles.window, { height: lineHeight * VISIBLE_LINES }]}>

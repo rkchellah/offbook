@@ -1,9 +1,20 @@
 import { openDatabaseAsync, type SQLiteDatabase } from 'expo-sqlite';
+import { DEFAULT_PACE } from './scriptText';
 
 export type Script = { id: number; title: string; body: string; updatedAt: number };
-export type ReadingSettings = { speed: number; fontSize: number };
+export type ReadingSettings = {
+  /** Words per minute. */
+  pace: number;
+  fontSize: number;
+  /** 0 is next to the camera, 1 is just above the record button. */
+  position: number;
+};
 
-export const DEFAULT_SETTINGS: ReadingSettings = { speed: 40, fontSize: 28 };
+export const DEFAULT_SETTINGS: ReadingSettings = {
+  pace: DEFAULT_PACE,
+  fontSize: 28,
+  position: 0,
+};
 
 let database: Promise<SQLiteDatabase> | null = null;
 
@@ -69,7 +80,7 @@ export async function loadSettings(): Promise<ReadingSettings> {
 export async function saveSettings(settings: ReadingSettings): Promise<void> {
   const db = await open();
   await db.runAsync(
-    "INSERT OR REPLACE INTO settings (key, value) VALUES ('speed', ?), ('fontSize', ?)",
-    settings.speed, settings.fontSize,
+    "INSERT OR REPLACE INTO settings (key, value) VALUES ('pace', ?), ('fontSize', ?), ('position', ?)",
+    settings.pace, settings.fontSize, settings.position,
   );
 }
