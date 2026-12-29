@@ -1,7 +1,7 @@
 # Repository Guidelines
 
 ## Purpose & Scope
-Me is a personal teleprompter app for Android, built with Expo and React Native. The owner pastes a script, reads it on screen, and records a front-camera video at the same time. Build the basic function first. Do not add AI features, ads, accounts, analytics, cloud services, or a backend.
+Offbook is a personal teleprompter app for Android, built with Expo and React Native. The owner pastes a script, reads it on screen, and records a front-camera video at the same time. Build the basic function first. Do not add AI features, ads, accounts, analytics, cloud services, or a backend.
 
 ## Project Structure
 The repository contains an Expo SDK 58 app with script screens in `src/features/scripts/` and recording screens in `src/features/recording/`. Read `docs/HANDOVER.md`, then `docs/CHECKLIST.md`. Product scope is in `README.md`; architecture, design, and decisions live in `docs/`.

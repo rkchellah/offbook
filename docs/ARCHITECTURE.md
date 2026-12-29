@@ -1,4 +1,4 @@
-# Me architecture
+# Offbook architecture
 
 Script storage, recording, scrolling, playback, and gallery saving are implemented. The owner has run the first APK; detailed phone checks are still open.
 

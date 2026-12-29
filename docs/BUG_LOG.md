@@ -1,6 +1,6 @@
-# Me bug log
+# Offbook bug log
 
-Record confirmed Me app defects here.
+Record confirmed Offbook app defects here.
 
 ## Entry format
 ### ME-BUG-NNN: short title

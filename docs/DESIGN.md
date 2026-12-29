@@ -1,11 +1,11 @@
-# Me design
+# Offbook design
 
 The owner owns the final UI/UX and chose the visual style below.
 
 ## Style source
 [Plant Care App (Community)](https://www.figma.com/design/nj4svbDp7AfqYJVsR8Me2O/Plant-Care-App--Community-) in Figma. Its three screens map to this app:
 
-| Template | Me |
+| Template | Offbook |
 | --- | --- |
 | My Plants list | My Scripts |
 | Camera scan | Recording |

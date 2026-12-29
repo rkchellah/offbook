@@ -199,7 +199,7 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
       <View style={styles.permission}>
         <Text style={type.title}>Camera and microphone</Text>
         <Text style={type.body}>
-          Me needs both to record you reading. Your videos stay on this phone.
+          Offbook needs both to record you reading. Your videos stay on this phone.
         </Text>
         <Button
           label={blocked ? 'Open settings' : 'Allow access'}

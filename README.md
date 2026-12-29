@@ -1,7 +1,7 @@
-# Me
+# Offbook
 A teleprompter for Android: paste a script, read it on screen, and record yourself at the same time.
 
-This is a personal app. The teleprompter apps the owner tried were full of ads, awkward to use, or built around poor AI features. Me does the basic job only: no ads and no AI.
+This is a personal app. The teleprompter apps the owner tried were full of ads, awkward to use, or built around poor AI features. Offbook does the basic job only: no ads and no AI.
 
 **Early test stage.** The main screens are built: scripts, editor, recording, and take result. The first APK has been tried on the owner's phone; detailed checks are still open. The first-release list below describes intended behavior. Status lives in [docs/CHECKLIST.md](docs/CHECKLIST.md).
 

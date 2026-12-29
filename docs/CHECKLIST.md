@@ -1,4 +1,4 @@
-# Me checklist
+# Offbook checklist
 
 Single source of task status. Tick only verified work; decisions are recorded in DECISIONS.md. Proposed technology is not approved by inclusion here.
 

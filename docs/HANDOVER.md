@@ -1,7 +1,7 @@
-# Me handover
+# Offbook handover
 
 ## Current context
-On 2026-12-29 the owner changed Me from a personal finance app to a personal teleprompter app. The name, Android, Expo, and React Native remain. The finance plan is superseded and is available in Git history.
+On 2026-12-29 the owner changed Me from a personal finance app to a personal teleprompter app. The name, Android, Expo, and React Native remain. The finance plan is superseded and is available in Git history. The app was renamed Offbook the same day; its Android ID and Expo project keep the old name (ME-025).
 
 The repository contains an Expo SDK 58 TypeScript app with four screens: script list, script editor, recording, and take result. They follow the Plant Care template (DESIGN.md). Scripts and reading settings are stored on the phone. Takes play inside the app before saving, and the recording screen keeps the phone awake. Pace is in words per minute, the script can be dragged, and a 10-second test clip shows how the reading looks.
 

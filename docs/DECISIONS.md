@@ -1,4 +1,4 @@
-# Me decisions
+# Offbook decisions
 
 Decisions ME-001 to ME-012 covered the finance app. They are superseded by ME-013 and available in Git history.
 
@@ -63,6 +63,10 @@ Android's automatic backup is off (`allowBackup: false`) so scripts are not copi
 - Pace is set in words per minute and can be changed before and during a recording.
 - The script can be dragged from the top of the screen to just above the record button. It is locked while recording, and the position is remembered.
 - Test records 10 seconds with the script running, then plays it back so the owner can see whether the reading shows. Test clips are not saved to the gallery. They stay in the app's cache until Android clears it.
+
+## ME-025: App name
+**Status: Approved.**
+The app is called Offbook, replacing Me. The Android ID `com.rkchellah.me`, the Expo project `me`, the database `me.db`, and the ME- numbers stay the same, so updates install over the current app and keep saved scripts. Whether the name is already in use elsewhere has not been checked.
 
 ## Open decisions
 - Deleting test clips and discarded takes at once, which needs `expo-file-system`
