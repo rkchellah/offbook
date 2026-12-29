@@ -1,73 +1,42 @@
 # Me
-A personal CFO for Android that captures your money SMS, so you can explain every change in your balance
+A teleprompter for Android: paste a script, read it on screen, and record yourself at the same time.
 
-Most budget apps fail in one of two ways: they depend on manual entry you stop doing, or the useful features sit behind a paywall. Me is built for one person's real money across MTN, Airtel, and Ecobank. It reads financial SMS on the device, fills the gaps by hand, and turns the result into simple, structured budgets that build better spending habits.
+This is a personal app. The teleprompter apps the owner tried were full of ads, awkward to use, or built around poor AI features. Me does the basic job only: no ads and no AI.
 
-**Planning only.** No app code, mockup, or tests exist yet. Everything below describes approved intent, not working software. Status and phases live in [docs/CHECKLIST.md](docs/CHECKLIST.md).
+**Early test stage.** The main screens are built: scripts, editor, recording, and take result. Nothing has been run on a phone yet. The first-release list below describes intended behavior. Status lives in [docs/CHECKLIST.md](docs/CHECKLIST.md).
 
-## What it will do
-**"I can explain and correct every change in my balance."**
+## First release
+**"I can read a script while looking at the camera and get a usable video in my gallery."**
 
-The first usable release covers:
-- Three wallet types tracked from day one: MTN, Airtel, and Ecobank account(s), in ZMW
-- Automatic capture of financial SMS, with manual entry for anything SMS never sees
-- A review inbox for messages the parser can't read confidently
-- Correct handling of transfers, fees, refunds, reversals, and duplicates
-- Calculated balance shown next to the SMS-reported balance, with discrepancies surfaced
-- Basic category budgets showing what's left
+- Paste, edit, save, and delete scripts on the phone
+- Record with the front camera and microphone while the script scrolls
+- Keep the script out of the recorded video
+- Adjust scroll speed, text size, and text position; tap to pause or resume the scroll
+- Countdown before recording starts
+- Play back the take, then save it to the gallery or retake it
 
-Later: loans with workable repayment schedules, savings goals, investment portfolio tracking, receipt capture for email subscriptions and Google Play payments, then habit tracking and a daily Bible verse with study guidance.
+Portrait first. Later features will be chosen after the basic version works.
 
-## How capture works
-```
-Financial SMS
-  -> local sender and template filtering
-  -> deterministic parsing
-  -> review and deduplication
-  -> ledger
-  -> reconciliation
-  -> category budgets
-```
-
-- Each wallet has an opening balance and an import cutoff, so history is never double-counted.
-- Parsers arrive one provider at a time: MTN, then Airtel, then Ecobank. Each must pass its own fixture tests before the next begins. Wallets awaiting a parser use manual entry.
-- A transfer between your own wallets is two SMS messages. The app links them into one transfer that counts as neither income nor spending. An unmatched leg shows as a "pending transfer" in review.
-- Fees are separate lines.
-- Repeated imports must not create duplicates (identified by SMS id and timestamp).
-- Loan repayments are suggested from matching SMS and confirmed by you, never marked paid automatically.
+## Not in the first release
+Video editing, captions, voice-following scroll, cloud sync, accounts, landscape, and iOS.
+AI features and ads are excluded from the app, not postponed.
 
 ## Privacy
-- Everything stays on the phone. Nothing is sent anywhere today.
-- Groq is a conditional, late-phase option for tidying merchant names and suggesting categories, and only if local rules prove insufficient. If it is ever added, it will never see raw texts, emails, receipts, OTPs, or account identifiers, and exact payload and consent will be agreed first.
-- Calculations are deterministic. Recorded amounts are authoritative, and AI cannot change them.
-- No provider or bank API access is assumed.
+There is no backend. Scripts and videos are saved on the phone. The app needs camera and microphone access, plus permission to save to the gallery where Android requires it.
 
 ## Stack
-- Platform: Android only, Expo and React Native (approved)
-- Distribution: sideloaded APK first; a later Play Store review under the SMS-based money management exception is an option to verify, not a given
-- SMS access: needs a development build, not Expo Go; approach to be settled by an on-device spike
-- Storage: expo-sqlite is **proposed, not approved**
-- Currency: ZMW only for the first release
+- Android, Expo, and React Native (approved)
+- TypeScript, `expo-camera`, and `expo-media-library` (approved, installed)
+- `expo-sqlite` for scripts and reading settings (approved, installed)
+- Sideloaded APK
 
 ## Running locally
-Not yet. There is no package manifest or build. Exact commands will be added after authorized setup.
+Needs Node.js and the Expo Go app on an Android phone. The phone and computer must be on the same network.
 
-## Decisions so far
-- **Ledger correctness comes before budgeting.** Transfers, fees, reversals, and duplicates change what totals mean, so they are first-release requirements, not polish.
-- **The SMS spike must prove more than reading the inbox.** It has to cover capture while the app is open and closed (or catch-up on reopen), permission denial and revocation, and importing twice without duplicates, on the real phone.
-- **Fixtures keep their shape.** Test messages replace names, numbers, references, and balances with synthetic values but keep punctuation, spacing, and amount formats. Ecobank balances stay in fixtures because reconciliation uses them.
-- **Missing alerts are handled, not ignored.** If a provider doesn't send SMS for every transaction, the gap is closed by manual entry or a reconciliation adjustment.
-- **Recovery before real use.** How records survive phone loss, uninstall, or a failed migration must be agreed before the ledger is trusted.
-
-## Known limitations and open questions
-Listed, not yet resolved:
-
-- How many Ecobank accounts exist (each is a separate wallet)
-- Whether Ecobank sends SMS for every transaction or only above a threshold
-- Opening balances and import cutoff dates for each wallet
-- Storage approval, export format, and restore procedure
-- Whether closed-app SMS capture is reliable on the target phone (unproven)
-- "Safe to spend" has no agreed definition yet; the first release shows remaining category budget instead
-- Loan terms, savings behavior, and investment valuation sources
-- No capture coverage guarantee: email-only subscriptions and Play payments need manual entry until receipt capture exists
-- Nothing has been tested at runtime or on a device
+```
+npm install        # first time only
+npm start          # then scan the QR code with Expo Go on the phone
+npm test           # scroll logic tests (Node's built-in runner)
+npm run typecheck
+npx expo-doctor    # project health check
+```

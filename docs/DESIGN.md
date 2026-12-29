@@ -1,34 +1,52 @@
-﻿# Me design
+# Me design
 
-## Guiding outcome
-"I can explain and correct every change in my balance." First release covers one provider, ZMW, manual entry, review inbox, correct transfers/fees/deduplication, reconciled wallets, and basic category budgets.
+The owner owns the final UI/UX and chose the visual style below.
 
-## Phase 1 editable mockup
-The agent creates a tool-agnostic editable clickable prototype with synthetic data and simulated integrations. An Expo scaffold is not a prerequisite. The owner owns and may replace final UI/UX. Navigation, colors, typography, and layout are provisional, not production approval.
+## Style source
+[Plant Care App (Community)](https://www.figma.com/design/nj4svbDp7AfqYJVsR8Me2O/Plant-Care-App--Community-) in Figma. Its three screens map to this app:
 
-Deliver a screen inventory, navigation flow, reusable component/token notes, required inputs, unresolved questions, and empty, populated, validation, and review-needed states. Clearly label simulated behavior; no real SMS, receipts, Groq, credentials, or integrations are required.
+| Template | Me |
+| --- | --- |
+| My Plants list | My Scripts |
+| Camera scan | Recording |
+| Plant result sheet | Take result |
 
-Make these first-release flows reviewable:
-- Overview: reconciled wallet totals, recent activity, and remaining category budgets.
-- Wallet setup/details: ZMW, opening balance, import cutoff, calculated balance versus SMS-reported balance, and discrepancies.
-- Capture setup: chosen provider, historical import, permission denial/revocation, catch-up on reopen, and manual fallback.
-- Transactions/review inbox: source labels, unparsed/low-confidence items, corrections, duplicate candidates, transfers, separate fees, refunds, and reversals.
-- Manual entry: wallet, amount, currency, date, category, and expense/income/transfer type; examples for cash, email subscriptions, and Google Play payments.
-- Budgets: category allocations, remaining amounts, overspending, local merchant aliases/rules, weekly review, and optional Need/Want/Regret tags.
-- Basic export: format and recovery instructions remain open.
+Read from the file: green `#61AF2B`, light green `#EEF7E8`, text `#333333`, 24 bold screen title, 30 bold result heading, 56 high main button with 10 radius, 48 high secondary button with 8 radius. Other tints are estimated by eye. All values live in `src/theme.ts`.
 
-Supporting loan, savings, and portfolio mockups may reveal later inputs but must be labelled later scope; they do not expand first-release acceptance. Habit and Bible study screens remain deferred. No mockup exists yet.
+Differences from the template:
+- Android's default font instead of DM Sans, and text labels instead of icons, until those packages are approved
+- A darker green for small text, because the template's green is hard to read at that size
+- No bottom tab bar, because the app has one main area
+- No plant artwork; the result screen shows the take length where the template has a photo
 
-## Later flows and decision gates
-"Safe to spend" or daily estimates require agreement on bills, debt payments, reserved savings, and uncertain income before inclusion.
-Phase 6 loans show schedules and repayment suggestions requiring owner confirmation, never automatic paid status; account for partial payments, fees, and reversals.
-Phase 7 adds goal buckets, manual holdings, and net worth over time. Distinguish contributions, gains, estimates, and recorded valuation dates.
-Phase 8 adds share-sheet receipt capture, subscription detection, biometric lock, and encrypted backup.
+## Principles
+- The script is the most important thing on the recording screen.
+- Text sits in a narrow block close to the front camera so the reader's eyes stay near the lens.
+- Few controls, each large enough to use at arm's length.
+- No ads, upgrade prompts, or AI features.
 
-Nothing leaves the phone until local rules prove insufficient. Conditional Phase 9 Groq requires exact payload and consent screen agreement before integration, plus offline/API-failure fallback. Never send raw texts, emails, receipts, OTPs, or account identifiers.
+## Screens
+### Scripts
+List of saved scripts and one clear action to add a script. Empty state: prompt to paste the first script.
 
-## Interaction and accessibility
-Make amounts, currencies, dates, wallet names, and calculation explanations explicit. Show unavailable capture sources and unresolved items; never imply complete coverage. Support correction and duplicate review, useful empty/error/loading states, and confirmation for destructive actions. Explain unaffordable repayment plans.
+### Script editor
+Title and text, with paste as the main path. Shows estimated reading time at the current speed. Deleting asks for confirmation.
 
-Centralize theme tokens; provide readable contrast, text labels alongside color, accessible Android touch targets, screen-reader labels, larger-text support, and keyboard-aware layouts. No palette, font, navigation pattern, or dark-mode requirement has been approved.
+### Record
+Full-screen front-camera preview with the script near the top.
+- Before recording: speed, text size, text position, and record
+- Countdown: script visible, scroll not started
+- Recording: elapsed time, stop, and tap the script to pause or resume the scroll; other controls hidden
 
+### Review
+Play the take, then save or retake. Retake warns before discarding an unsaved take. Show clear success and failure messages when saving.
+
+## States to design
+No scripts, permission denied, not enough storage, recording interrupted, save failed, and very long script.
+
+## Accessibility
+Readable script contrast over any camera background, adjustable text size, labelled controls, and large touch targets. Keep the screen awake while recording.
+
+## Open questions
+- Text background: solid, translucent, or outlined text
+- What the script does when it reaches the end during recording

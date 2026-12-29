@@ -1,30 +1,29 @@
 # Repository Guidelines
 
 ## Purpose & Scope
-Me is a personal CFO app for Android, built with Expo and React Native. The primary workflow is on-device financial SMS capture plus manual entries and selected receipts, feeding structured budgets and better spending habits. Prioritize budgeting, Airtel/MTN/bank wallets, loans and workable repayment schedules, investments, and savings. Habit tracking and daily Bible verses with study guidance are later features.
+Me is a personal teleprompter app for Android, built with Expo and React Native. The owner pastes a script, reads it on screen, and records a front-camera video at the same time. Build the basic function first. Do not add AI features, ads, accounts, analytics, cloud services, or a backend.
 
 ## Project Structure
-The repository currently contains planning documents, not an application. Read `docs/HANDOVER.md`, then `docs/CHECKLIST.md`. Product scope is in `README.md`; architecture, design, and decisions live in `docs/`.
+The repository contains an Expo SDK 58 app with script screens in `src/features/scripts/` and recording screens in `src/features/recording/`. Read `docs/HANDOVER.md`, then `docs/CHECKLIST.md`. Product scope is in `README.md`; architecture, design, and decisions live in `docs/`.
 
-Proposed source locations are `src/features/`, `src/components/`, `src/theme/`, and `assets/`. Confirm routing and test placement during setup; these directories are not implemented.
+Feature code goes in `src/features/`, with tests beside the file they cover. Shared UI goes in `src/components/`. Colors, sizes, and type live in `src/theme.ts`. `App.tsx` switches between screens; no routing library is chosen.
 
 ## Workflow & Ownership
-Work from the checklist, keep changes focused, and update it with every change. The owner owns the final UI/UX and decides technology. The agent creates the first UI/UX prototype as an editable mockup to reveal required screens, inputs, and flows; its visual choices are provisional. Expo, React Native, and Android are approved; propose additional dependencies and architectural choices before installing or implementing them.
+Work from the checklist, keep changes focused, and update it with every change. The owner owns the final UI/UX and decides technology. Agent-made mockups are provisional. Expo, React Native, and Android are approved; propose additional dependencies and architectural choices before installing or implementing them.
 
 Git writes are human-only: do not commit, push, merge, rebase, reset, or create branches. Read-only Git inspection is allowed. Report changed files, verification results, limitations, checklist updates, and a proposed Conventional Commit message.
 
 ## Commands & Verification
-No package manifest, build, lint, or test commands exist yet. Establish and document exact commands after scaffolding; verify version-specific APIs against official documentation. Validate Android behavior on an emulator or device and report which was used.
+Run `npm test`, `npm run typecheck`, and `npx expo-doctor` after changes. Start with `npm start` and open the app in Expo Go. Add packages with `npx expo install`. No linter is configured. Verify APIs against the Expo SDK 58 documentation.
 
-Test money calculations, wallet transfers, repayment schedules, savings totals, and portfolio valuation with meaningful edge cases. No framework or coverage threshold has been selected.
+Verify recording on a physical Android phone and report the device used. Check video, audio sync, scroll smoothness while recording, interruptions, and the saved gallery file. Test scroll timing and script storage with meaningful edge cases. Tests use Node's built-in runner.
 
 ## Coding & Design
-Use consistent indentation and descriptive names; adopt formatter and linter configuration during setup. Keep financial calculations separate from screens. Centralize theme tokens, label inputs, provide accessible touch targets, and show useful empty and error states.
+Use consistent indentation and descriptive names; adopt formatter and linter configuration during setup. Keep scroll logic separate from screens. Centralize theme tokens, label inputs, provide accessible touch targets, and show useful empty and error states.
 
-## Capture & AI Privacy
-Parse financial SMS locally. Never send raw texts, emails, receipts, OTPs, or account identifiers to Groq. Groq may organize minimized extracted fields only; validate its output and keep calculations deterministic. Email-only subscriptions and Google Play payments need capture or manual entry; do not claim complete coverage or assume provider access.
+UI quality is a main reason this app exists. Keep the script close to the front camera and keep controls out of the reading area.
 
-## Financial Data & Security
-Represent money without floating-point rounding errors and record currency explicitly. Transfers must not inflate income or expenses. Distinguish investment contributions from gains and estimates from recorded values. Never commit personal financial records or credentials. Do not assume access to Airtel, MTN, or bank APIs.
+## Privacy & Data
+Scripts and recordings stay on the device. Never send them over the network or write script text to logs. Never discard a finished take without the owner's confirmation. Never commit personal scripts, recordings, or credentials.
 
 Record confirmed defects in `docs/BUG_LOG.md` with cause, fix, and prevention.
