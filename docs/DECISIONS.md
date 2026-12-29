@@ -45,12 +45,15 @@ TypeScript. Scripts and reading settings are stored with `expo-sqlite` in `me.db
 **Status: Approved.**
 Follow the Plant Care App community template in Figma, chosen by the owner. Values and differences are in DESIGN.md.
 
+## ME-022: Playback, keep-awake, font, and icons
+**Status: Approved.**
+- `expo-video`: play a take inside the app before saving
+- `expo-keep-awake`: keeps the screen on while the recording screen is open
+- `expo-font` and `@expo-google-fonts/dm-sans`: the template's font, bundled with the app
+- `@expo/vector-icons`: Feather icons, close to the template's
+
 ## Open decisions
 - Routing
 - Test tools beyond Node's built-in runner
-- `expo-keep-awake` (proposed): stops the phone sleeping during a recording. It is not installed, so nothing keeps the screen on yet, including in Expo Go.
-- `expo-font` and `@expo-google-fonts/dm-sans` (proposed): the template's font
-- `@expo/vector-icons` (proposed): icons like the template's
-- `expo-video` (proposed): play a take inside the app
 - Video resolution and maximum take length
 - What happens to an unsaved take if the app closes

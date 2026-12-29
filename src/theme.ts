@@ -26,12 +26,18 @@ export const space = {
   bottom: 48,
 };
 
-// The template uses DM Sans. Add fontFamily here if that package is approved.
+// DM Sans, loaded in App.tsx. Each weight is its own font, so do not set fontWeight.
+export const fonts = {
+  regular: 'DMSans_400Regular',
+  semiBold: 'DMSans_600SemiBold',
+  bold: 'DMSans_700Bold',
+} as const;
+
 export const type = {
-  hero: { fontSize: 30, fontWeight: '700', color: colors.text },
-  title: { fontSize: 24, fontWeight: '700', color: colors.text },
-  section: { fontSize: 18, fontWeight: '600', color: colors.text },
-  row: { fontSize: 16, fontWeight: '700', color: colors.text },
-  body: { fontSize: 16, color: colors.text },
-  small: { fontSize: 14, color: colors.muted },
+  hero: { fontSize: 30, fontFamily: fonts.bold, color: colors.text },
+  title: { fontSize: 24, fontFamily: fonts.bold, color: colors.text },
+  section: { fontSize: 18, fontFamily: fonts.semiBold, color: colors.text },
+  row: { fontSize: 16, fontFamily: fonts.bold, color: colors.text },
+  body: { fontSize: 16, fontFamily: fonts.regular, color: colors.text },
+  small: { fontSize: 14, fontFamily: fonts.regular, color: colors.muted },
 } as const;

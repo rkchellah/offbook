@@ -31,7 +31,9 @@
           "granularPermissions": []
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-video",
+      "expo-font"
     ]
   }
 }

@@ -1,6 +1,6 @@
 # Me architecture
 
-Script storage, recording, scrolling, and gallery saving are implemented. Playback is not. Nothing has been verified on a phone.
+Script storage, recording, scrolling, playback, and gallery saving are implemented. Nothing has been verified on a phone.
 
 ## Flow
 ```

@@ -1,3 +1,7 @@
+import { DMSans_400Regular } from '@expo-google-fonts/dm-sans/400Regular';
+import { DMSans_600SemiBold } from '@expo-google-fonts/dm-sans/600SemiBold';
+import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { RecordScreen, type Take } from './src/features/recording/RecordScreen';
@@ -14,7 +18,15 @@ type Screen =
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'scripts' });
+  const [fontsLoaded, fontError] = useFonts({
+    DMSans_400Regular,
+    DMSans_600SemiBold,
+    DMSans_700Bold,
+  });
   const showScripts = () => setScreen({ name: 'scripts' });
+
+  // If the fonts fail to load, carry on with the phone's own font.
+  if (!fontsLoaded && !fontError) return null;
 
   switch (screen.name) {
     case 'scripts':

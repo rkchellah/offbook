@@ -14,10 +14,10 @@ The owner owns the final UI/UX and chose the visual style below.
 Read from the file: green `#61AF2B`, light green `#EEF7E8`, text `#333333`, 24 bold screen title, 30 bold result heading, 56 high main button with 10 radius, 48 high secondary button with 8 radius. Other tints are estimated by eye. All values live in `src/theme.ts`.
 
 Differences from the template:
-- Android's default font instead of DM Sans, and text labels instead of icons, until those packages are approved
+- Feather icons, with text beside them except on the camera controls
 - A darker green for small text, because the template's green is hard to read at that size
 - No bottom tab bar, because the app has one main area
-- No plant artwork; the result screen shows the take length where the template has a photo
+- No plant artwork; the result screen plays the take where the template has a photo
 
 ## Principles
 - The script is the most important thing on the recording screen.

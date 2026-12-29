@@ -28,6 +28,7 @@ There is no backend. Scripts and videos are saved on the phone. The app needs ca
 - Android, Expo, and React Native (approved)
 - TypeScript, `expo-camera`, and `expo-media-library` (approved, installed)
 - `expo-sqlite` for scripts and reading settings (approved, installed)
+- `expo-video`, `expo-keep-awake`, `expo-font`, DM Sans, and `@expo/vector-icons` (approved, installed)
 - Sideloaded APK
 
 ## Running locally

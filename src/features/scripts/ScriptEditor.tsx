@@ -67,7 +67,7 @@ export function ScriptEditor({ script, onClose, onRecord }: Props) {
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
       <View style={styles.header}>
-        <Button label="Back" kind="plain" onPress={close} />
+        <Button label="Back" icon="arrow-left" kind="plain" onPress={close} />
         <Button label="Save" kind="plain" disabled={empty || busy} onPress={() => save(onClose)} />
       </View>
       <TextInput
@@ -91,9 +91,9 @@ export function ScriptEditor({ script, onClose, onRecord }: Props) {
         <Text style={type.small}>{countWords(body)} words</Text>
         <Text style={type.small}>{readingTime(body)}</Text>
       </View>
-      <Button label="Save and record" disabled={empty || busy} onPress={() => save(onRecord)} />
+      <Button label="Save and record" icon="video" disabled={empty || busy} onPress={() => save(onRecord)} />
       {script && (
-        <Button label="Delete script" kind="danger" disabled={busy} onPress={() => remove(script.id)} />
+        <Button label="Delete script" icon="trash-2" kind="danger" disabled={busy} onPress={() => remove(script.id)} />
       )}
     </KeyboardAvoidingView>
   );

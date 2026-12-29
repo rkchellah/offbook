@@ -1,9 +1,10 @@
 import { CameraView, useCameraPermissions, useMicrophonePermissions } from 'expo-camera';
+import { useKeepAwake } from 'expo-keep-awake';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, BackHandler, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
-import { colors, radius, space, type } from '../../theme';
+import { colors, fonts, radius, space, type } from '../../theme';
 import {
   DEFAULT_SETTINGS,
   loadSettings,
@@ -20,6 +21,7 @@ type Stage = 'ready' | 'countdown' | 'recording';
 type Props = { script: Script; onClose: () => void; onTake: (take: Take) => void };
 
 export function RecordScreen({ script, onClose, onTake }: Props) {
+  useKeepAwake(); // The phone would otherwise sleep during a long take.
   const [camera, askCamera] = useCameraPermissions();
   const [microphone, askMicrophone] = useMicrophonePermissions();
   const cameraRef = useRef<CameraView>(null);
@@ -176,7 +178,7 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
         )}
         <View style={styles.bar}>
           <View style={styles.side}>
-            {stage === 'ready' && <Button label="Close" kind="camera" onPress={onClose} />}
+            {stage === 'ready' && <Button label="Close" icon="x" iconOnly kind="camera" onPress={onClose} />}
             {stage === 'countdown' && (
               <Button label="Cancel" kind="camera" onPress={() => setStage('ready')} />
             )}
@@ -210,9 +212,9 @@ function Stepper({ name, value, onStep }: StepperProps) {
     <View style={styles.stepper}>
       <Text style={styles.stepperName}>{name}</Text>
       <View style={styles.stepperRow}>
-        <Button label="-" kind="camera" accessibilityLabel={`${name} down`} onPress={() => onStep(-1)} />
+        <Button label={`${name} down`} icon="minus" iconOnly kind="camera" onPress={() => onStep(-1)} />
         <Text style={styles.stepperValue}>{value}</Text>
-        <Button label="+" kind="camera" accessibilityLabel={`${name} up`} onPress={() => onStep(1)} />
+        <Button label={`${name} up`} icon="plus" iconOnly kind="camera" onPress={() => onStep(1)} />
       </View>
     </View>
   );
@@ -234,7 +236,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.button,
     backgroundColor: colors.overlay,
   },
-  hint: { marginTop: 8, textAlign: 'center', color: colors.white, fontSize: 14 },
+  hint: { marginTop: 8, textAlign: 'center', color: colors.white, fontSize: 14, fontFamily: fonts.regular },
   count: {
     position: 'absolute',
     top: '48%',
@@ -242,7 +244,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: colors.white,
     fontSize: 96,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   controls: {
     position: 'absolute',
@@ -255,17 +257,17 @@ const styles = StyleSheet.create({
     paddingBottom: space.bottom + 12,
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
-  message: { color: colors.white, fontSize: 16, textAlign: 'center' },
+  message: { color: colors.white, fontSize: 16, fontFamily: fonts.regular, textAlign: 'center' },
   settings: { flexDirection: 'row', justifyContent: 'space-between' },
   stepper: { alignItems: 'center', gap: 6 },
-  stepperName: { color: colors.white, fontSize: 14 },
+  stepperName: { color: colors.white, fontSize: 14, fontFamily: fonts.regular },
   stepperRow: { flexDirection: 'row', alignItems: 'center' },
   stepperValue: {
     minWidth: 44,
     textAlign: 'center',
     color: colors.white,
     fontSize: 16,
-    fontWeight: '700',
+    fontFamily: fonts.bold,
   },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   side: { width: 90, alignItems: 'center' },
@@ -281,5 +283,5 @@ const styles = StyleSheet.create({
   faded: { opacity: 0.4 },
   start: { width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white },
   stop: { width: 28, height: 28, borderRadius: 6, backgroundColor: '#E5392F' },
-  time: { color: colors.white, fontSize: 18, fontWeight: '700' },
+  time: { color: colors.white, fontSize: 18, fontFamily: fonts.bold },
 });

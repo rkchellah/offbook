@@ -1,3 +1,4 @@
+import Feather from '@expo/vector-icons/Feather';
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '../../components/Button';
@@ -22,7 +23,7 @@ export function ScriptsScreen({ onNew, onOpen }: Props) {
   return (
     <View style={styles.screen}>
       <Text style={type.title} accessibilityRole="header">My Scripts</Text>
-      <Button label="Paste a new script" kind="secondary" onPress={onNew} />
+      <Button label="Paste a new script" icon="plus" kind="secondary" onPress={onNew} />
 
       {failed && (
         <View style={styles.empty}>
@@ -60,7 +61,7 @@ export function ScriptsScreen({ onNew, onOpen }: Props) {
                 <Text style={type.row} numberOfLines={1}>{item.title}</Text>
                 <Text style={type.small} numberOfLines={1}>{readingTime(item.body)}</Text>
               </View>
-              <Text style={styles.chevron}>›</Text>
+              <Feather name="chevron-right" size={22} color={colors.muted} />
             </Pressable>
           )}
         />
@@ -95,7 +96,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rowText: { flex: 1, gap: 2 },
-  chevron: { fontSize: 28, color: colors.muted },
   empty: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingBottom: 96 },
   centered: { textAlign: 'center' },
 });

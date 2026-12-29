@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { fonts } from '../../theme';
 import { endOffset, remainingMs } from './scroll';
 
 const VISIBLE_LINES = 5;
@@ -52,7 +53,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     color: '#fff',
-    fontWeight: '600',
+    fontFamily: fonts.semiBold,
     textAlign: 'center',
   },
 });

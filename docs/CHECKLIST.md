@@ -28,7 +28,7 @@ Milestones M01-M40 belonged to the superseded finance plan and are available in 
 - [ ] M47 (built, not yet verified on a phone) Scripts: paste, edit, save, and delete with confirmation. Scripts survive an app restart.
 - [ ] M48 (speed, text size, pause, and remembered settings built; text position not built) Reading controls: scroll speed, text size, text position, and tap to pause or resume. Settings are remembered.
 - [ ] M49 (built, not yet verified on a phone) Recording flow: countdown, record, stop, and elapsed time.
-- [ ] M50 (save, retake, and discard warning built; playback not built) Review: play back, save to gallery, or retake. Never discard a take without confirmation.
+- [ ] M50 (built, not yet verified on a phone) Review: play back, save to gallery, or retake. Never discard a take without confirmation.
 - [ ] M51 Handle denied permissions, failed saves, low storage, and interrupted recordings, using the M46 results.
 - [ ] M52 Build a sideloaded APK and complete a real recording from pasted script to gallery.
 
@@ -36,4 +36,4 @@ Milestones M01-M40 belonged to the superseded finance plan and are available in 
 - [ ] M53 Owner chooses the next features after using the first release.
 
 ## Verification
-On 2026-12-29: 10 logic tests, the type check, the Android JavaScript bundle, and Expo Doctor (20 checks) passed. The screens were also checked in a temporary browser preview with a fake camera and fake storage, so real recording, gallery saving, and SQLite are untested. Nothing has been run on a phone or emulator. No APK has been built.
+On 2026-12-29: 10 logic tests, the type check, the Android JavaScript bundle, and Expo Doctor (20 checks) passed. The screens were also checked in a temporary browser preview with a fake camera, fake storage, and a generated test video, so real recording, playback of a real take, keep-awake, gallery saving, and SQLite are untested. Nothing has been run on a phone or emulator. No APK has been built.
