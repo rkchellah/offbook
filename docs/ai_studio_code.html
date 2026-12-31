@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offbook Teleprompter — Design Specification & Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #fbfcfb;
+      --phone-light-bg: #f6f8f7;
+      --phone-dark-bg: #050807;
+      
+      /* Offbook Signature Palette */
+      --pine-900: #122520;
+      --pine-800: #1a332c;
+      --mint-tab-back: #7ce3c9;
+      --mint-tab-mid: #3ba486;
+      --mint-action: #c2ece0;
+      --mint-action-text: #10241e;
+      --mint-saved-text: #6de2be;
+      
+      --text-main: #131d1a;
+      --text-muted: #6f7d79;
+      --border-subtle: #e1e7e4;
+      --surface-dark-btn: #222c29;
+
+      --phone-w: 276px;
+      --phone-h: 588px;
+      --phone-radius: 36px;
+      --font-family: 'Inter', 'IBM Plex Sans Arabic', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-family);
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    /* Studio Header */
+    .studio-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(251, 252, 251, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 28px;
+      margin-bottom: 36px;
+    }
+
+    .studio-bar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--pine-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .studio-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-segmented {
+      display: inline-flex;
+      background: #edf1ef;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+
+    .nav-segmented button {
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #55635f;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .nav-segmented button.active {
+      background: #ffffff;
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .locale-select {
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 10px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Presentation Layout Grid (12 Screens) */
+    .studio-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    .screens-grid {
+      display: grid;
+      grid-template-columns: repeat(4, var(--phone-w));
+      justify-content: space-between;
+      row-gap: 48px;
+      column-gap: 20px;
+    }
+
+    @media (max-width: 1240px) {
+      .screens-grid {
+        grid-template-columns: repeat(auto-fit, minmax(276px, 276px));
+        justify-content: center;
+      }
+    }
+
+    .screen-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen-header-label h2 {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: #111a17;
+      margin-bottom: 3px;
+    }
+
+    .screen-header-label p {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Device Frame */
+    .device {
+      width: var(--phone-w);
+      height: var(--phone-h);
+      border-radius: var(--phone-radius);
+      background: var(--phone-light-bg);
+      border: 1px solid #d5deda;
+      box-shadow: 0 4px 18px rgba(18, 37, 32, 0.04);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .device.dark {
+      background: var(--phone-dark-bg);
+      border: 1px solid #1a221f;
+      color: #ffffff;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      direction: ltr;
+      height: 34px;
+      padding: 10px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .device.dark .status-bar {
+      color: #ffffff;
+      background: var(--phone-dark-bg);
+    }
+
+    .notch-hole {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #000000;
+      position: absolute;
+      left: 50%;
+      top: 13px;
+      transform: translateX(-50%);
+    }
+
+    .device.dark .notch-hole {
+      background: #0d1210;
+      border: 1px solid #232b28;
+    }
+
+    .app-viewport {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Light App Shells (Screens 1 - 4) */
+    .pad-screen {
+      padding: 12px 16px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-main);
+    }
+
+    .top-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .btn-pill-new {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid #d5deda;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    /* Stacked Hero Card */
+    .card-stack {
+      padding-top: 8px;
+      position: relative;
+    }
+
+    .stack-tab-back {
+      height: 14px;
+      margin-inline: 18px;
+      border-radius: 12px 12px 0 0;
+      background: var(--mint-tab-back);
+    }
+
+    .stack-tab-mid {
+      height: 14px;
+      margin-inline: 9px;
+      margin-top: -9px;
+      border-radius: 12px 12px 0 0;
+      background: var(--mint-tab-mid);
+    }
+
+    .hero-card {
+      margin-top: -9px;
+      background: var(--pine-900);
+      color: #ffffff;
+      border-radius: 15px;
+      padding: 17px 16px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 7px;
+    }
+
+    .hero-card p {
+      font-size: 11px;
+      line-height: 1.48;
+      color: #a7c1b8;
+      margin-bottom: 16px;
+    }
+
+    .btn-mint-full {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--mint-action);
+      color: var(--mint-action-text);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    .hero-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .hero-footer span {
+      font-size: 10px;
+      color: #9cb2ab;
+    }
+
+    .btn-mint-record {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 7px;
+      background: var(--mint-action);
+      color: var(--mint-action-text);
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Script Directory List (Screen 2) */
+    .scripts-list {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .script-item {
+      padding: 11px 2px;
+      border-bottom: 1px solid #e1e7e4;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .script-item:last-child { border-bottom: none; }
+
+    .script-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 3px;
+    }
+
+    .script-item-title {
+      font-size: 11.8px;
+      font-weight: 600;
+      color: #121c19;
+    }
+
+    .script-item-duration {
+      font-size: 9.8px;
+      color: var(--text-muted);
+    }
+
+    .script-item-preview {
+      font-size: 10.2px;
+      color: #6f7d79;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Editor (Screen 3) */
+    .editor-top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .icon-btn-plain {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      color: #111b18;
+      cursor: pointer;
+    }
+
+    .editor-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-delete-plain {
+      color: #cf3d3d;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .btn-save-plain {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #216e5e;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .editor-heading {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+
+    .editor-body {
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #2c3835;
+      flex: 1;
+    }
+
+    .editor-footer-bar {
+      border-top: 1px solid var(--border-subtle);
+      padding: 11px 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--phone-light-bg);
+    }
+
+    .editor-stats strong {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .editor-stats span {
+      font-size: 9.8px;
+      color: var(--text-muted);
+    }
+
+    .btn-dark-record {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 7px;
+      background: var(--pine-900);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Camera Access Primer (Screen 4) */
+    .permission-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 20px 24px;
+    }
+
+    .permission-view h3 {
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+
+    .permission-view p {
+      font-size: 11px;
+      line-height: 1.5;
+      color: #63716d;
+      margin-bottom: 20px;
+    }
+
+    .btn-dark-block {
+      width: 100%;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--pine-900);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .link-not-now {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1f6b5b;
+      cursor: pointer;
+    }
+
+    /* Camera Viewport & Silhouette (Screens 5 - 12) */
+    .camera-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: #c8b69b;
+      border-radius: 16px 16px 0 0;
+    }
+
+    .camera-stage.full-round {
+      border-radius: 16px;
+    }
+
+    .camera-scene-bg {
+      position: absolute;
+      inset: -16px;
+      background: linear-gradient(95deg, #b8a081 0%, #eadbc1 24%, #f4ecd9 48%, #d9c4a7 72%, #b19979 100%);
+      filter: blur(12px);
+      transform: scale(1.05);
+    }
+
+    .person-silhouette {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .person-head-wrap {
+      position: relative;
+      width: 96px;
+      height: 124px;
+      margin-bottom: -14px;
+      z-index: 2;
+    }
+
+    .person-hair {
+      position: absolute;
+      top: 0;
+      left: 6px;
+      right: 6px;
+      height: 56px;
+      border-radius: 44px 44px 18px 18px;
+      background: #231915;
+    }
+
+    .person-face {
+      position: absolute;
+      top: 16px;
+      left: 10px;
+      right: 10px;
+      bottom: 8px;
+      border-radius: 40px 40px 34px 34px;
+      background: linear-gradient(160deg, #986b4f 0%, #7d533a 65%, #65412c 100%);
+    }
+
+    .person-neck {
+      width: 44px;
+      height: 36px;
+      background: #704933;
+      margin-bottom: -12px;
+      z-index: 1;
+    }
+
+    .person-torso {
+      width: 236px;
+      height: 124px;
+      border-radius: 110px 110px 0 0;
+      background: radial-gradient(circle at 50% 25%, #37534c 0%, #263b36 55%, #1c2c28 100%);
+    }
+
+    /* Teleprompter Box */
+    .prompter-box {
+      position: absolute;
+      top: 8px;
+      inset-inline: 8px;
+      background: rgba(18, 30, 26, 0.94);
+      backdrop-filter: blur(10px);
+      border-radius: 13px;
+      padding: 13px 13px 10px;
+      color: #ffffff;
+      z-index: 8;
+      min-height: 140px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .prompter-close {
+      position: absolute;
+      top: 10px;
+      inset-inline-end: 11px;
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .prompter-content {
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.34;
+      padding-inline-end: 18px;
+      letter-spacing: -0.01em;
+      text-align: start;
+    }
+
+    .prompter-content .dimmed {
+      color: rgba(255, 255, 255, 0.44);
+    }
+
+    .prompter-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .prompter-tuning-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Sliders Popover (Screen 6) */
+    .settings-popover {
+      position: absolute;
+      top: 154px;
+      inset-inline-start: 14px;
+      width: 182px;
+      background: rgba(20, 31, 28, 0.96);
+      backdrop-filter: blur(10px);
+      border-radius: 11px;
+      padding: 12px;
+      z-index: 10;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .slider-row + .slider-row {
+      margin-top: 12px;
+    }
+
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 6px;
+    }
+
+    .slider-track-wrap {
+      height: 22px;
+      border-radius: 6px;
+      background: #0f1614;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding: 2px;
+    }
+
+    .slider-white-thumb {
+      width: 22px;
+      height: 18px;
+      border-radius: 5px;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Native Range Overlay for Interactive Mode */
+    .native-slider-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    /* Shutter Controls */
+    .cam-shutter-wrap {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+    }
+
+    .shutter-outer-ring {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .shutter-solid-white {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    .shutter-countdown-number {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(14, 22, 19, 0.7);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shutter-stop-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: rgba(14, 22, 19, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shutter-stop-square {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      background: #e1362c;
+    }
+
+    /* Video Play Center Button (Screens 11 & 12) */
+    .play-video-btn {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(18, 28, 25, 0.74);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      color: #ffffff;
+      cursor: pointer;
+      z-index: 6;
+    }
+
+    /* Bottom Dark Bars */
+    .cam-bottom-bar {
+      height: 52px;
+      background: var(--phone-dark-bg);
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+
+    .cam-bottom-bar .btn-link-plain {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .cam-bottom-bar .muted-text {
+      color: #7b8a85;
+    }
+
+    .rec-timer-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rec-red-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #e1362c;
+    }
+
+    .pace-stepper-plain {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #d8e2df;
+    }
+
+    .pace-stepper-plain button {
+      background: transparent;
+      border: none;
+      color: #d8e2df;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0 4px;
+    }
+
+    /* Post Capture Drawer Panels (Screens 10, 11, 12) */
+    .drawer-panel {
+      background: #080d0b;
+      padding: 16px 14px 18px;
+      flex-shrink: 0;
+    }
+
+    .drawer-panel h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .drawer-panel p {
+      font-size: 10px;
+      line-height: 1.44;
+      color: #8c9c97;
+      margin-bottom: 14px;
+    }
+
+    .drawer-panel .highlight-saved {
+      color: var(--mint-saved-text);
+      font-weight: 500;
+    }
+
+    .drawer-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-drawer-dark {
+      height: 36px;
+      border-radius: 7px;
+      background: var(--surface-dark-btn);
+      color: #eef3f1;
+      font-size: 10.8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-drawer-mint {
+      height: 36px;
+      border-radius: 7px;
+      background: var(--mint-action);
+      color: var(--mint-action-text);
+      font-size: 10.8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Prototype Stage Layout */
+    .proto-layout {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .proto-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .proto-nav-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+    }
+
+    .proto-nav-card h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .proto-nav-card p {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    .screen-jump-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .screen-jump-btn {
+      text-align: start;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #f4f6f5;
+      color: #43514d;
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .screen-jump-btn.active {
+      background: #e2f2ec;
+      color: #123d32;
+      border-color: #b8dfd3;
+    }
+
+    .proto-device-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .proto-active-pill {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+  </style>
+</head>
+<body data-platform="android">
+
+  <!-- Crisp, Real Vector Icons (Only What Real Teleprompter Needs) -->
+  <svg style="display:none" aria-hidden="true">
+    <!-- Camera Outline -->
+    <symbol id="icon-cam" viewBox="0 0 16 12" fill="none">
+      <rect x="0.75" y="1.25" width="10" height="9.5" rx="2" stroke="currentColor" stroke-width="1.4"/>
+      <path d="M11.2 4.5L14.8 2.3V9.7L11.2 7.5V4.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <!-- Arrow Left -->
+    <symbol id="icon-arrow-left" viewBox="0 0 16 16" fill="none">
+      <path d="M13 8H3M3 8L7 4M3 8L7 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- Trash Outline -->
+    <symbol id="icon-trash" viewBox="0 0 14 16" fill="none">
+      <path d="M2 4H12M5 4V2.5C5 2.2 5.2 2 5.5 2H8.5C8.8 2 9 2.2 9 2.5V4M3.5 4L4.2 13.5C4.2 13.8 4.5 14 4.8 14H9.2C9.5 14 9.8 13.8 9.8 13.5L10.5 4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <!-- Prompter Tuning Sliders -->
+    <symbol id="icon-tuning" viewBox="0 0 16 12" fill="none">
+      <path d="M1 3H15M1 9H15" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="5" cy="3" r="1.8" fill="#121e1a" stroke="currentColor" stroke-width="1.3"/>
+      <circle cx="11" cy="9" r="1.8" fill="#121e1a" stroke="currentColor" stroke-width="1.3"/>
+    </symbol>
+    <!-- Close X -->
+    <symbol id="icon-close" viewBox="0 0 12 12" fill="none">
+      <path d="M2 2L10 10M10 2L2 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <!-- Play Triangle -->
+    <symbol id="icon-play" viewBox="0 0 14 16" fill="currentColor">
+      <path d="M2 1.5L13 8L2 14.5V1.5Z"/>
+    </symbol>
+  </svg>
+
+  <!-- Clean Studio Header -->
+  <header class="studio-bar">
+    <div class="studio-bar-inner">
+      <div>
+        <div class="brand-title">Offbook Teleprompter</div>
+        <div class="brand-subtitle">12-Screen Specification & Interactive Prototype</div>
+      </div>
+      <div class="studio-controls">
+        <div class="nav-segmented" role="tablist">
+          <button type="button" class="active" data-view="grid">Flow Grid (12)</button>
+          <button type="button" data-view="proto">Interactive Prototype</button>
+        </div>
+        <select class="locale-select" id="localeSelect" aria-label="Locale">
+          <option value="en">English (LTR)</option>
+          <option value="es">Español (LTR)</option>
+          <option value="fr">Français (LTR)</option>
+          <option value="de">Deutsch (LTR)</option>
+          <option value="ar">العربية (RTL)</option>
+          <option value="ja">日本語 (CJK)</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="studio-container">
+
+    <!-- VIEW 1: EXACT 12-SCREEN FLOW SHEET -->
+    <section id="view-grid" class="view-panel active">
+      <div class="screens-grid" id="screensMount"></div>
+    </section>
+
+    <!-- VIEW 2: INTERACTIVE PROTOTYPE -->
+    <section id="view-proto" class="view-panel">
+      <div class="proto-layout">
+        <aside class="proto-nav-card">
+          <h3>Interactive Prototype</h3>
+          <p>Click directly on buttons within the phone screen: tap <strong>+ New</strong>, edit the script, drag the <strong>Words a minute</strong> and <strong>Text size</strong> sliders live, trigger the <strong>3-2-1 countdown</strong>, and observe the smooth active scroll.</p>
+          <div class="screen-jump-list" id="protoJumpList"></div>
+        </aside>
+        <div class="proto-device-col">
+          <div class="proto-active-pill" id="protoPillLabel">2. Scripts</div>
+          <div id="protoDeviceMount"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* ========================================================================
+       INTERNATIONAL CONTENT & LOCALIZED TEXT
+       ======================================================================== */
+    const I18N = {
+      en: {
+        dir: 'ltr',
+        scriptsTitle: 'Scripts',
+        newBtn: '+ New',
+        firstScriptHeading: 'Paste your first script',
+        firstScriptSub: 'Read it beside the camera while you record.',
+        newScriptBtn: '+ New script',
+        recordBtnText: 'Record',
+        under1Min: 'Under 1 min',
+        words44: '44 words',
+        saveText: 'Save',
+        cameraAndMic: 'Camera and microphone',
+        cameraAndMicSub: 'Offbook needs both to record you reading. Your videos stay on this phone.',
+        allowAccessBtn: 'Allow access',
+        notNowBtn: 'Not now',
+        dragToMoveText: 'Drag to move',
+        wordsAMinute: 'Words a minute',
+        textSize: 'Text size',
+        testBtnText: 'Test',
+        takesTimeText: 'Takes 0:22',
+        cancelBtnText: 'Cancel',
+        endOfScriptText: 'End of script',
+        watchEyesHeading: 'Watch your eyes',
+        watchEyesSub: 'If it looks like you are reading, move the script closer to the camera or hold the phone further away.',
+        testAgainBtn: 'Test again',
+        doneBtnText: 'Done',
+        recordAgainBtn: 'Record again',
+        reviewSubUnsaved: '0:24 long. 38.2 MB. Not saved yet.',
+        reviewSubSavedPrefix: '0:24 long. 38.2 MB. ',
+        savedHighlightText: 'Saved to your gallery.',
+        heroScriptTitle: 'Plan your week',
+        heroScriptExcerpt: 'Hello and welcome. Today I want to show you a simple way to plan your week. Start with the three things that mat...',
+        heroScriptFull: 'Hello and welcome. Today I want to show you a simple way to plan your week. Start with the three things that matter most. Write them down before you open your email. Then give each one a time on your calendar. Thanks for watching.',
+        screenCaptions: [
+          ['1. First script', 'As it is now.'],
+          ['2. Scripts', 'As it is now. The latest script comes first.'],
+          ['3. Script editor', 'As it is now.'],
+          ['4. Camera access', 'As it is now. Shown until access is allowed.'],
+          ['5. Ready to record', 'New. Script by the lens, record button on the picture.'],
+          ['6. Settings open', 'New. Two sliders with their values showing.'],
+          ['7. Countdown', 'New. Only the script, the count and Cancel.'],
+          ['8. Recording', 'New. Timer and pace sit off the picture.'],
+          ['9. Script finished', 'New. Last two lines stay until you stop.'],
+          ['10. Test result', 'New. Your 10-second clip loops. It is not saved.'],
+          ['11. Review', 'New. Save is the only bright button.'],
+          ['12. Saved', 'New. The same screen once the video is in your gallery.']
+        ]
+      },
+      es: {
+        dir: 'ltr',
+        scriptsTitle: 'Guiones',
+        newBtn: '+ Nuevo',
+        firstScriptHeading: 'Pega tu primer guion',
+        firstScriptSub: 'Léelo junto a la cámara mientras grabas.',
+        newScriptBtn: '+ Nuevo guion',
+        recordBtnText: 'Grabar',
+        under1Min: 'Menos de 1 min',
+        words44: '44 palabras',
+        saveText: 'Guardar',
+        cameraAndMic: 'Cámara y micrófono',
+        cameraAndMicSub: 'Offbook necesita ambos para grabarte leyendo. Tus videos se quedan en este teléfono.',
+        allowAccessBtn: 'Permitir acceso',
+        notNowBtn: 'Ahora no',
+        dragToMoveText: 'Arrastra para mover',
+        wordsAMinute: 'Palabras por minuto',
+        textSize: 'Tamaño de texto',
+        testBtnText: 'Probar',
+        takesTimeText: 'Dura 0:22',
+        cancelBtnText: 'Cancelar',
+        endOfScriptText: 'Fin del guion',
+        watchEyesHeading: 'Cuida tu mirada',
+        watchEyesSub: 'Si parece que estás leyendo, acerca el guion a la cámara o aleja un poco más el teléfono.',
+        testAgainBtn: 'Probar otra vez',
+        doneBtnText: 'Listo',
+        recordAgainBtn: 'Grabar otra vez',
+        reviewSubUnsaved: '0:24 · 38,2 MB · Sin guardar aún.',
+        reviewSubSavedPrefix: '0:24 · 38,2 MB · ',
+        savedHighlightText: 'Guardado en tu galería.',
+        heroScriptTitle: 'Planifica tu semana',
+        heroScriptExcerpt: 'Hola y bienvenido. Hoy quiero mostrarte una forma sencilla de planificar tu semana. Empieza por las tres cosas...',
+        heroScriptFull: 'Hola y bienvenido. Hoy quiero mostrarte una forma sencilla de planificar tu semana. Empieza por las tres cosas más importantes. Anótalas antes de abrir tu correo. Luego asigna un horario a cada una en tu calendario. Gracias por ver.',
+        screenCaptions: [
+          ['1. Primer guion', 'Estado actual.'],
+          ['2. Guiones', 'Estado actual. El último guion aparece primero.'],
+          ['3. Editor de guion', 'Estado actual.'],
+          ['4. Acceso a cámara', 'Estado actual. Se muestra hasta permitir el acceso.'],
+          ['5. Listo para grabar', 'Nuevo. Guion junto al lente, botón sobre la imagen.'],
+          ['6. Ajustes abiertos', 'Nuevo. Dos controles deslizantes con sus valores.'],
+          ['7. Cuenta atrás', 'Nuevo. Solo el guion, el conteo y Cancelar.'],
+          ['8. Grabando', 'Nuevo. El tiempo y el ritmo quedan fuera de la imagen.'],
+          ['9. Guion terminado', 'Nuevo. Las dos últimas líneas quedan fijas.'],
+          ['10. Resultado del test', 'Nuevo. Bucle de 10 segundos no guardado.'],
+          ['11. Revisión', 'Nuevo. Guardar es el único botón destacado.'],
+          ['12. Guardado', 'Nuevo. La misma pantalla tras guardar en galería.']
+        ]
+      },
+      fr: {
+        dir: 'ltr',
+        scriptsTitle: 'Scripts',
+        newBtn: '+ Nouveau',
+        firstScriptHeading: 'Collez votre 1er script',
+        firstScriptSub: 'Lisez-le près de la caméra pendant que vous filmez.',
+        newScriptBtn: '+ Nouveau script',
+        recordBtnText: 'Filmer',
+        under1Min: 'Moins d’1 min',
+        words44: '44 mots',
+        saveText: 'Enregistrer',
+        cameraAndMic: 'Caméra et micro',
+        cameraAndMicSub: 'Offbook en a besoin pour vous filmer. Vos vidéos restent sur ce téléphone.',
+        allowAccessBtn: 'Autoriser l’accès',
+        notNowBtn: 'Plus tard',
+        dragToMoveText: 'Glisser pour déplacer',
+        wordsAMinute: 'Mots par minute',
+        textSize: 'Taille du texte',
+        testBtnText: 'Tester',
+        takesTimeText: 'Durée 0:22',
+        cancelBtnText: 'Annuler',
+        endOfScriptText: 'Fin du script',
+        watchEyesHeading: 'Surveillez le regard',
+        watchEyesSub: 'Si l’on voit que vous lisez, rapprochez le script de l’objectif ou éloignez le téléphone.',
+        testAgainBtn: 'Retester',
+        doneBtnText: 'Terminé',
+        recordAgainBtn: 'Refaire',
+        reviewSubUnsaved: '0:24 · 38,2 Mo · Non enregistré.',
+        reviewSubSavedPrefix: '0:24 · 38,2 Mo · ',
+        savedHighlightText: 'Enregistré dans la galerie.',
+        heroScriptTitle: 'Planifier sa semaine',
+        heroScriptExcerpt: 'Bonjour et bienvenue. Aujourd’hui je vous montre une méthode simple pour planifier votre semaine...',
+        heroScriptFull: 'Bonjour et bienvenue. Aujourd’hui je vous montre une méthode simple pour planifier votre semaine. Commencez par les trois priorités. Notez-les avant d’ouvrir vos e-mails. Puis bloquez un créneau dans votre agenda. Merci.',
+        screenCaptions: [
+          ['1. Premier script', 'Actuel.'],
+          ['2. Scripts', 'Actuel. Le script le plus récent est en tête.'],
+          ['3. Éditeur de script', 'Actuel.'],
+          ['4. Accès caméra', 'Actuel. Affiché jusqu’à l’autorisation.'],
+          ['5. Prêt à filmer', 'Nouveau. Texte près de l’objectif, bouton sur l’image.'],
+          ['6. Réglages ouverts', 'Nouveau. Deux curseurs avec leurs valeurs.'],
+          ['7. Décompte', 'Nouveau. Seulement le script, le compte et Annuler.'],
+          ['8. Enregistrement', 'Nouveau. Chrono et rythme hors de l’image.'],
+          ['9. Script terminé', 'Nouveau. Les deux dernières lignes restent.'],
+          ['10. Résultat test', 'Nouveau. Boucle de 10 s non sauvegardée.'],
+          ['11. Relecture', 'Nouveau. Enregistrer est le seul bouton clair.'],
+          ['12. Enregistré', 'Nouveau. Même écran une fois la vidéo sauvegardée.']
+        ]
+      },
+      de: {
+        dir: 'ltr',
+        scriptsTitle: 'Skripte',
+        newBtn: '+ Neu',
+        firstScriptHeading: 'Erstes Skript einfügen',
+        firstScriptSub: 'Lies es direkt neben der Kamera ab.',
+        newScriptBtn: '+ Neues Skript',
+        recordBtnText: 'Aufnehmen',
+        under1Min: 'Unter 1 Min.',
+        words44: '44 Wörter',
+        saveText: 'Sichern',
+        cameraAndMic: 'Kamera & Mikrofon',
+        cameraAndMicSub: 'Offbook benötigt beides zur Aufnahme. Deine Videos bleiben auf diesem Gerät.',
+        allowAccessBtn: 'Zugriff erlauben',
+        notNowBtn: 'Später',
+        dragToMoveText: 'Ziehen zum Verschieben',
+        wordsAMinute: 'Wörter pro Minute',
+        textSize: 'Schriftgröße',
+        testBtnText: 'Testen',
+        takesTimeText: 'Dauer 0:22',
+        cancelBtnText: 'Abbrechen',
+        endOfScriptText: 'Ende des Skripts',
+        watchEyesHeading: 'Blickrichtung prüfen',
+        watchEyesSub: 'Falls man das Ablesen sieht, schiebe den Text näher zur Linse oder halte das Handy weiter weg.',
+        testAgainBtn: 'Nochmal testen',
+        doneBtnText: 'Fertig',
+        recordAgainBtn: 'Neu aufnehmen',
+        reviewSubUnsaved: '0:24 · 38,2 MB · Noch ungesichert.',
+        reviewSubSavedPrefix: '0:24 · 38,2 MB · ',
+        savedHighlightText: 'In Galerie gesichert.',
+        heroScriptTitle: 'Woche planen',
+        heroScriptExcerpt: 'Hallo und willkommen. Heute zeige ich dir einen einfachen Weg, deine Woche zu planen...',
+        heroScriptFull: 'Hallo und willkommen. Heute zeige ich dir einen einfachen Weg, deine Woche zu planen. Starte mit den drei wichtigsten Aufgaben. Schreib sie auf, bevor du E-Mails öffnest. Plane dann feste Zeiten im Kalender ein. Danke fürs Zuschauen.',
+        screenCaptions: [
+          ['1. Erstes Skript', 'Aktueller Stand.'],
+          ['2. Skripte', 'Aktueller Stand. Neuestes Skript oben.'],
+          ['3. Skript-Editor', 'Aktueller Stand.'],
+          ['4. Kamerazugriff', 'Aktueller Stand. Bis zur Freigabe sichtbar.'],
+          ['5. Aufnahmebereit', 'Neu. Text an der Linse, Aufnahmeknopf im Bild.'],
+          ['6. Einstellungen', 'Neu. Zwei Regler mit Werten.'],
+          ['7. Countdown', 'Neu. Nur Text, Zähler und Abbrechen.'],
+          ['8. Aufnahme', 'Neu. Timer und Tempo außerhalb des Bildes.'],
+          ['9. Skriptende', 'Neu. Letzte zwei Zeilen bleiben stehen.'],
+          ['10. Testergebnis', 'Neu. Ungesicherte 10-Sekunden-Schleife.'],
+          ['11. Vorschau', 'Neu. Sichern ist der einzige helle Knopf.'],
+          ['12. Gesichert', 'Neu. Bestätigt nach Sicherung in Galerie.']
+        ]
+      },
+      ar: {
+        dir: 'rtl',
+        scriptsTitle: 'النصوص',
+        newBtn: '+ جديد',
+        firstScriptHeading: 'ألصق نصك الأول',
+        firstScriptSub: 'اقرأه بجانب الكاميرا أثناء التصوير.',
+        newScriptBtn: '+ نص جديد',
+        recordBtnText: 'تسجيل',
+        under1Min: 'أقل من دقيقة',
+        words44: '44 كلمة',
+        saveText: 'حفظ',
+        cameraAndMic: 'الكاميرا والميكروفون',
+        cameraAndMicSub: 'يحتاج Offbook إليهما لتسجيلك أثناء القراءة. تبقى مقاطعك على هذا الهاتف فقط.',
+        allowAccessBtn: 'السماح بالوصول',
+        notNowBtn: 'ليس الآن',
+        dragToMoveText: 'اسحب للتحريك',
+        wordsAMinute: 'كلمة في الدقيقة',
+        textSize: 'حجم النص',
+        testBtnText: 'تجربة',
+        takesTimeText: 'المدة 0:22',
+        cancelBtnText: 'إلغاء',
+        endOfScriptText: 'نهاية النص',
+        watchEyesHeading: 'راقب حركة عينيك',
+        watchEyesSub: 'إذا بدا أنك تقرأ، قرّب النص أكثر من عدسة الكاميرا أو أبعد الهاتف قليلاً.',
+        testAgainBtn: 'تجربة مجدداً',
+        doneBtnText: 'تم',
+        recordAgainBtn: 'إعادة التسجيل',
+        reviewSubUnsaved: '0:24 · 38.2 م.ب · غير محفوظ بعد.',
+        reviewSubSavedPrefix: '0:24 · 38.2 م.ب · ',
+        savedHighlightText: 'تم الحفظ في المعرض.',
+        heroScriptTitle: 'خطط لأسبوعك',
+        heroScriptExcerpt: 'مرحباً بكم. أريد اليوم أن أشارككم طريقة بسيطة لتخطيط أسبوعكم. ابدأوا بأهم ثلاثة أمور...',
+        heroScriptFull: 'مرحباً بكم. أريد اليوم أن أشارككم طريقة بسيطة لتخطيط أسبوعكم. ابدأوا بأهم ثلاثة أمور، واكتبوها قبل فتح البريد الإلكتروني، ثم خصصوا وقتاً لكل منها في التقويم. شكراً للمشاهدة.',
+        screenCaptions: [
+          ['1. النص الأول', 'كما هو الآن.'],
+          ['2. النصوص', 'كما هو الآن. أحدث نص في المقدمة.'],
+          ['3. محرر النص', 'كما هو الآن.'],
+          ['4. إذن الكاميرا', 'كما هو الآن. يظهر حتى يتم السماح.'],
+          ['5. جاهز للتصوير', 'جديد. النص بجانب العدسة، وزر التسجيل فوق الصورة.'],
+          ['6. الإعدادات مفتوحة', 'جديد. شريطان مع عرض قيمهما.'],
+          ['7. العد التنازلي', 'جديد. فقط النص، العداد، وإلغاء.'],
+          ['8. جاري التسجيل', 'جديد. المؤقت والسرعة خارج إطار الصورة.'],
+          ['9. انتهى النص', 'جديد. آخر سطرين يبقيان ثابتين حتى التوقف.'],
+          ['10. نتيجة التجربة', 'جديد. مقطع 10 ثوانٍ يتكرر ولا يتم حفظه.'],
+          ['11. المراجعة', 'جديد. زر الحفظ هو الزر المضيء الوحيد.'],
+          ['12. تم الحفظ', 'جديد. نفس الشاشة فور حفظ الفيديو في المعرض.']
+        ]
+      },
+      ja: {
+        dir: 'ltr',
+        scriptsTitle: '台本',
+        newBtn: '+ 新規',
+        firstScriptHeading: '最初の台本を貼り付け',
+        firstScriptSub: 'カメラの横で台本を見ながら撮影できます。',
+        newScriptBtn: '+ 新しい台本',
+        recordBtnText: '録画',
+        under1Min: '1分未満',
+        words44: '44文字',
+        saveText: '保存',
+        cameraAndMic: 'カメラとマイク',
+        cameraAndMicSub: '撮影にはアクセス許可が必要です。動画は端末内にのみ保存されます。',
+        allowAccessBtn: 'アクセスを許可',
+        notNowBtn: '今はしない',
+        dragToMoveText: 'ドラッグで移動',
+        wordsAMinute: 'スクロール速度',
+        textSize: '文字サイズ',
+        testBtnText: 'テスト',
+        takesTimeText: '約 0:22',
+        cancelBtnText: 'キャンセル',
+        endOfScriptText: '台本の終わり',
+        watchEyesHeading: '視線をチェック',
+        watchEyesSub: '読んでいるように見える場合は、台本をレンズに近づけるかスマホを少し離してください。',
+        testAgainBtn: 'もう一度テスト',
+        doneBtnText: '完了',
+        recordAgainBtn: '撮り直す',
+        reviewSubUnsaved: '0:24 · 38.2 MB · 未保存',
+        reviewSubSavedPrefix: '0:24 · 38.2 MB · ',
+        savedHighlightText: 'ギャラリーに保存済み',
+        heroScriptTitle: '1週間の計画術',
+        heroScriptExcerpt: 'こんにちは。今日は1週間をシンプルに計画する方法をご紹介します。まず最も大切な3つを...',
+        heroScriptFull: 'こんにちは。今日は1週間をシンプルに計画する方法をご紹介します。まず最も大切な3つを書き出します。メールを開く前にカレンダーへ予定を入れましょう。ご視聴ありがとうございました。',
+        screenCaptions: [
+          ['1. 最初の台本', '現状。'],
+          ['2. 台本一覧', '現状。最新の台本が先頭に表示されます。'],
+          ['3. 台本エディタ', '現状。'],
+          ['4. カメラ権限', '現状。許可されるまで表示されます。'],
+          ['5. 撮影準備', '新規。台本をレンズ直下に配置、撮影ボタンは画面上。'],
+          ['6. 設定を開く', '新規。値が表示された2つのスライダー。'],
+          ['7. カウントダウン', '新規。台本、数字、キャンセルのみ。'],
+          ['8. 録画中', '新規。タイマーと速度調整は画面外に配置。'],
+          ['9. 台本終了', '新規。停止するまで最後の2行を画面に保持。'],
+          ['10. テスト結果', '新規。未保存の10秒ループ再生。'],
+          ['11. 確認', '新規。保存ボタンのみ明るく表示。'],
+          ['12. 保存完了', '新規。動画保存完了後の同一画面。']
+        ]
+      }
+    };
+
+    /* App State */
+    const state = {
+      lang: 'en',
+      view: 'grid',
+      protoScreen: 2,
+      wpm: 120,
+      textSize: 13.5,
+      settingsOpen: false,
+      countdown: 3,
+      recSeconds: 7,
+      scrollOffset: 0,
+      timers: []
+    };
+
+    function clearTimers() {
+      state.timers.forEach(t => { clearInterval(t); clearTimeout(t); });
+      state.timers = [];
+    }
+
+    function t() {
+      return I18N[state.lang];
+    }
+
+    function renderPhone(screenNum, interactive = false) {
+      const L = t();
+      const isDark = screenNum >= 5;
+      let bodyHtml = '';
+
+      if (screenNum === 1) {
+        bodyHtml = `
+          <div class="pad-screen">
+            <div class="top-header-row"><h1 class="page-title">${L.scriptsTitle}</h1></div>
+            <div class="card-stack">
+              <div class="stack-tab-back"></div>
+              <div class="stack-tab-mid"></div>
+              <div class="hero-card">
+                <h3>${L.firstScriptHeading}</h3>
+                <p>${L.firstScriptSub}</p>
+                <button type="button" class="btn-mint-full" ${interactive ? 'data-go="3"' : ''}>${L.newScriptBtn}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (screenNum === 2) {
+        bodyHtml = `
+          <div class="pad-screen">
+            <div class="top-header-row">
+              <h1 class="page-title">${L.scriptsTitle}</h1>
+              <button type="button" class="btn-pill-new" ${interactive ? 'data-go="3"' : ''}>${L.newBtn}</button>
+            </div>
+            <div class="card-stack">
+              <div class="stack-tab-back"></div>
+              <div class="stack-tab-mid"></div>
+              <div class="hero-card" ${interactive ? 'data-go="3" style="cursor:pointer"' : ''}>
+                <h3>${L.heroScriptTitle}</h3>
+                <p>${L.heroScriptExcerpt}</p>
+                <div class="hero-footer">
+                  <span>${L.under1Min}</span>
+                  <button type="button" class="btn-mint-record" ${interactive ? 'data-go="5" onclick="event.stopPropagation()"' : ''}>
+                    <svg width="13" height="10" aria-hidden="true"><use href="#icon-cam"/></svg>
+                    <span>${L.recordBtnText}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="scripts-list">
+              <div class="script-item" ${interactive ? 'data-go="3"' : ''}>
+                <div class="script-item-top">
+                  <span class="script-item-title">Why I started running</span>
+                  <span class="script-item-duration">About 2 min</span>
+                </div>
+                <div class="script-item-preview">Three years ago I could not run for a bus without sto...</div>
+              </div>
+              <div class="script-item" ${interactive ? 'data-go="3"' : ''}>
+                <div class="script-item-top">
+                  <span class="script-item-title">Kitchen tour</span>
+                  <span class="script-item-duration">Under 1 min</span>
+                </div>
+                <div class="script-item-preview">This is the smallest room in the house and my favou...</div>
+              </div>
+              <div class="script-item" ${interactive ? 'data-go="3"' : ''}>
+                <div class="script-item-top">
+                  <span class="script-item-title">Book review: March</span>
+                  <span class="script-item-duration">About 3 min</span>
+                </div>
+                <div class="script-item-preview">I picked this one up because of the cover, honestly.</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (screenNum === 3) {
+        bodyHtml = `
+          <div class="pad-screen">
+            <div class="editor-top-nav">
+              <button type="button" class="icon-btn-plain" aria-label="Back" ${interactive ? 'data-go="2"' : ''}>
+                <svg width="15" height="15" aria-hidden="true"><use href="#icon-arrow-left"/></svg>
+              </button>
+              <div class="editor-actions-right">
+                <button type="button" class="btn-delete-plain" aria-label="Delete" ${interactive ? 'data-go="1"' : ''}>
+                  <svg width="13" height="15" aria-hidden="true"><use href="#icon-trash"/></svg>
+                </button>
+                <button type="button" class="btn-save-plain" ${interactive ? 'data-go="2"' : ''}>${L.saveText}</button>
+              </div>
+            </div>
+            <h2 class="editor-heading">${L.heroScriptTitle}</h2>
+            <div class="editor-body">${L.heroScriptFull}</div>
+          </div>
+          <div class="editor-footer-bar">
+            <div class="editor-stats">
+              <strong>${L.under1Min}</strong>
+              <span>${L.words44}</span>
+            </div>
+            <button type="button" class="btn-dark-record" ${interactive ? 'data-go="4"' : ''}>
+              <svg width="13" height="10" aria-hidden="true"><use href="#icon-cam"/></svg>
+              <span>${L.recordBtnText}</span>
+            </button>
+          </div>
+        `;
+      } else if (screenNum === 4) {
+        bodyHtml = `
+          <div class="permission-view">
+            <h3>${L.cameraAndMic}</h3>
+            <p>${L.cameraAndMicSub}</p>
+            <button type="button" class="btn-dark-block" ${interactive ? 'data-go="5"' : ''}>${L.allowAccessBtn}</button>
+            <div class="link-not-now" ${interactive ? 'data-go="2"' : ''}>${L.notNowBtn}</div>
+          </div>
+        `;
+      } else if (screenNum === 5 || screenNum === 6) {
+        const showPopover = (screenNum === 6) || (interactive && state.settingsOpen);
+        const wpmPct = Math.round(((state.wpm - 60) / 180) * 100);
+        const sizePct = Math.round(((state.textSize - 11) / 9) * 100);
+
+        bodyHtml = `
+          <div class="camera-stage">
+            <div class="camera-scene-bg"></div>
+            <div class="person-silhouette">
+              <div class="person-head-wrap"><div class="person-hair"></div><div class="person-face"></div></div>
+              <div class="person-neck"></div>
+              <div class="person-torso"></div>
+            </div>
+
+            <div class="prompter-box">
+              <button type="button" class="prompter-close" aria-label="Close" ${interactive ? 'data-go="2"' : ''}>
+                <svg width="11" height="11" aria-hidden="true"><use href="#icon-close"/></svg>
+              </button>
+              <div class="prompter-content">
+                Hello and welcome. Today I want to show you a simple way to plan your week. Start with <span class="dimmed">the three things that</span>
+              </div>
+              <div class="prompter-footer">
+                <button type="button" class="prompter-tuning-btn" aria-label="Settings" ${interactive ? 'id="btnToggleSettings"' : ''}>
+                  <svg width="15" height="11" aria-hidden="true"><use href="#icon-tuning"/></svg>
+                </button>
+                <span>${L.dragToMoveText}</span>
+              </div>
+            </div>
+
+            ${showPopover ? `
+              <div class="settings-popover">
+                <div class="slider-row">
+                  <div class="slider-label"><span>${L.wordsAMinute}</span><strong id="wpmVal">${interactive ? state.wpm : 120}</strong></div>
+                  <div class="slider-track-wrap">
+                    <div class="slider-white-thumb" id="wpmThumb" style="margin-inline-start:${interactive ? Math.min(134, wpmPct * 1.34) : 44}px"></div>
+                    ${interactive ? `<input id="wpmRangeInput" class="native-slider-input" type="range" min="60" max="240" step="10" value="${state.wpm}">` : ''}
+                  </div>
+                </div>
+                <div class="slider-row">
+                  <div class="slider-label"><span>${L.textSize}</span><strong id="sizeVal">${interactive ? Math.round(state.textSize * 2) : 28}</strong></div>
+                  <div class="slider-track-wrap">
+                    <div class="slider-white-thumb" id="sizeThumb" style="margin-inline-start:${interactive ? Math.min(134, sizePct * 1.34) : 32}px"></div>
+                    ${interactive ? `<input id="sizeRangeInput" class="native-slider-input" type="range" min="11" max="20" step="0.5" value="${state.textSize}">` : ''}
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="cam-shutter-wrap">
+              <button type="button" class="shutter-outer-ring" aria-label="Start Recording" ${interactive ? 'data-go="7"' : ''}>
+                <div class="shutter-solid-white"></div>
+              </button>
+            </div>
+          </div>
+          <div class="cam-bottom-bar">
+            <button type="button" class="btn-link-plain" ${interactive ? 'data-go="10"' : ''}>${L.testBtnText}</button>
+            <span class="muted-text">${L.takesTimeText}</span>
+          </div>
+        `;
+      } else if (screenNum === 7) {
+        bodyHtml = `
+          <div class="camera-stage">
+            <div class="camera-scene-bg"></div>
+            <div class="person-silhouette">
+              <div class="person-head-wrap"><div class="person-hair"></div><div class="person-face"></div></div>
+              <div class="person-neck"></div>
+              <div class="person-torso"></div>
+            </div>
+
+            <div class="prompter-box">
+              <div class="prompter-content" style="padding-inline-end:0;">
+                Hello and welcome. Today I want to show you a simple way to plan your week. Start with <span class="dimmed">the three things that</span>
+              </div>
+            </div>
+
+            <div class="cam-shutter-wrap">
+              <div class="shutter-outer-ring">
+                <div class="shutter-countdown-number">${interactive ? state.countdown : 3}</div>
+              </div>
+            </div>
+          </div>
+          <div class="cam-bottom-bar">
+            <button type="button" class="btn-link-plain" ${interactive ? 'data-go="5"' : ''}>${L.cancelBtnText}</button>
+            <span></span>
+          </div>
+        `;
+      } else if (screenNum === 8) {
+        const secs = interactive ? state.recSeconds : 7;
+        const timeStr = `0:${String(secs).padStart(2, '0')}`;
+        const offset = interactive ? state.scrollOffset : 36;
+
+        bodyHtml = `
+          <div class="camera-stage">
+            <div class="camera-scene-bg"></div>
+            <div class="person-silhouette">
+              <div class="person-head-wrap"><div class="person-hair"></div><div class="person-face"></div></div>
+              <div class="person-neck"></div>
+              <div class="person-torso"></div>
+            </div>
+
+            <div class="prompter-box">
+              <div id="prompterScrollFlow" class="prompter-content" style="padding-inline-end:0; transform:translateY(-${offset}px)">
+                you a simple way to plan your week. Start with the three things that matter most. Write <span class="dimmed">them down before you</span>
+              </div>
+            </div>
+
+            <div class="cam-shutter-wrap">
+              <button type="button" class="shutter-outer-ring" aria-label="Stop Recording" ${interactive ? 'data-go="9"' : ''}>
+                <div class="shutter-stop-wrap"><div class="shutter-stop-square"></div></div>
+              </button>
+            </div>
+          </div>
+          <div class="cam-bottom-bar">
+            <span class="rec-timer-group"><span class="rec-red-dot"></span><span id="recTimerDigits">${timeStr}</span></span>
+            <span class="pace-stepper-plain">
+              <button type="button" ${interactive ? 'id="btnPaceMinus"' : ''}>—</button>
+              <span id="paceNumber">${interactive ? state.wpm : 120}</span>
+              <button type="button" ${interactive ? 'id="btnPacePlus"' : ''}>+</button>
+            </span>
+          </div>
+        `;
+      } else if (screenNum === 9) {
+        bodyHtml = `
+          <div class="camera-stage">
+            <div class="camera-scene-bg"></div>
+            <div class="person-silhouette">
+              <div class="person-head-wrap"><div class="person-hair"></div><div class="person-face"></div></div>
+              <div class="person-neck"></div>
+              <div class="person-torso"></div>
+            </div>
+
+            <div class="prompter-box">
+              <div class="prompter-content" style="padding-inline-end:0;">
+                your calendar. Thanks for watching.
+              </div>
+              <div class="prompter-footer">
+                <span>${L.endOfScriptText}</span>
+              </div>
+            </div>
+
+            <div class="cam-shutter-wrap">
+              <button type="button" class="shutter-outer-ring" aria-label="Stop Recording" ${interactive ? 'data-go="11"' : ''}>
+                <div class="shutter-stop-wrap"><div class="shutter-stop-square"></div></div>
+              </button>
+            </div>
+          </div>
+          <div class="cam-bottom-bar">
+            <span class="rec-timer-group"><span class="rec-red-dot"></span>0:22</span>
+            <span class="pace-stepper-plain">
+              <button type="button">—</button>
+              <span>120</span>
+              <button type="button">+</button>
+            </span>
+          </div>
+        `;
+      } else if (screenNum === 10) {
+        bodyHtml = `
+          <div class="camera-stage full-round">
+            <div class="camera-scene-bg"></div>
+            <div class="person-silhouette">
+              <div class="person-head-wrap"><div class="person-hair"></div><div class="person-face"></div></div>
+              <div class="person-neck"></div>
+              <div class="person-torso"></div>
+            </div>
+          </div>
+          <div class="drawer-panel">
+            <h4>${L.watchEyesHeading}</h4>
+            <p>${L.watchEyesSub}</p>
+            <div class="drawer-actions-grid">
+              <button type="button" class="btn-drawer-dark" ${interactive ? 'data-go="5"' : ''}>${L.testAgainBtn}</button>
+              <button type="button" class="btn-drawer-mint" ${interactive ? 'data-go="5"' : ''}>${L.doneBtnText}</button>
+            </div>
+          </div>
+        `;
+      } else if (screenNum === 11) {
+        bodyHtml = `
+          <div class="camera-stage full-round">
+            <div class="camera-scene-bg"></div>
+            <div class="person-silhouette">
+              <div class="person-head-wrap"><div class="person-hair"></div><div class="person-face"></div></div>
+              <div class="person-neck"></div>
+              <div class="person-torso"></div>
+            </div>
+            <button type="button" class="play-video-btn" aria-label="Play">
+              <svg width="14" height="16" aria-hidden="true"><use href="#icon-play"/></svg>
+            </button>
+          </div>
+          <div class="drawer-panel">
+            <h4>${L.heroScriptTitle}</h4>
+            <p>${L.reviewSubUnsaved}</p>
+            <div class="drawer-actions-grid">
+              <button type="button" class="btn-drawer-dark" ${interactive ? 'data-go="5"' : ''}>${L.recordAgainBtn}</button>
+              <button type="button" class="btn-drawer-mint" ${interactive ? 'data-go="12"' : ''}>${L.saveText}</button>
+            </div>
+          </div>
+        `;
+      } else if (screenNum === 12) {
+        bodyHtml = `
+          <div class="camera-stage full-round">
+            <div class="camera-scene-bg"></div>
+            <div class="person-silhouette">
+              <div class="person-head-wrap"><div class="person-hair"></div><div class="person-face"></div></div>
+              <div class="person-neck"></div>
+              <div class="person-torso"></div>
+            </div>
+            <button type="button" class="play-video-btn" aria-label="Play">
+              <svg width="14" height="16" aria-hidden="true"><use href="#icon-play"/></svg>
+            </button>
+          </div>
+          <div class="drawer-panel">
+            <h4>${L.heroScriptTitle}</h4>
+            <p>${L.reviewSubSavedPrefix}<span class="highlight-saved">${L.savedHighlightText}</span></p>
+            <div class="drawer-actions-grid">
+              <button type="button" class="btn-drawer-dark" ${interactive ? 'data-go="5"' : ''}>${L.recordAgainBtn}</button>
+              <button type="button" class="btn-drawer-mint" ${interactive ? 'data-go="2"' : ''}>${L.doneBtnText}</button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="device ${isDark ? 'dark' : ''}">
+          <div class="status-bar">
+            <span>9:41</span>
+            <span class="notch-hole"></span>
+            <span>82%</span>
+          </div>
+          <div class="app-viewport" dir="${L.dir}">
+            ${bodyHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScreensGrid() {
+      const L = t();
+      const mount = document.getElementById('screensMount');
+      mount.innerHTML = L.screenCaptions.map((cap, idx) => {
+        const num = idx + 1;
+        return `
+          <div class="screen-column">
+            <div class="screen-header-label">
+              <h2>${cap[0]}</h2>
+              <p>${cap[1]}</p>
+            </div>
+            ${renderPhone(num, false)}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPrototype() {
+      clearTimers();
+      const L = t();
+
+      // Jump list buttons
+      const jumpList = document.getElementById('protoJumpList');
+      jumpList.innerHTML = L.screenCaptions.map((cap, idx) => {
+        const num = idx + 1;
+        return `<button type="button" class="screen-jump-btn ${state.protoScreen === num ? 'active' : ''}" data-jump="${num}">${cap[0]}</button>`;
+      }).join('');
+
+      jumpList.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.jump);
+          state.settingsOpen = (target === 6);
+          navigateProto(target);
+        });
+      });
+
+      document.getElementById('protoPillLabel').textContent = L.screenCaptions[state.protoScreen - 1][0];
+      const mount = document.getElementById('protoDeviceMount');
+      mount.innerHTML = renderPhone(state.protoScreen, true);
+
+      // Hotspots
+      mount.querySelectorAll('[data-go]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.settingsOpen = false;
+          navigateProto(Number(el.dataset.go));
+        });
+      });
+
+      // Settings Popover Toggle
+      const toggleBtn = mount.querySelector('#btnToggleSettings');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          state.settingsOpen = !state.settingsOpen;
+          renderPrototype();
+        });
+      }
+
+      // Live WPM slider
+      const wpmInput = mount.querySelector('#wpmRangeInput');
+      if (wpmInput) {
+        wpmInput.addEventListener('input', (e) => {
+          state.wpm = Number(e.target.value);
+          mount.querySelector('#wpmVal').textContent = state.wpm;
+          const pct = ((state.wpm - 60) / 180) * 100;
+          mount.querySelector('#wpmThumb').style.marginInlineStart = `${Math.min(134, pct * 1.34)}px`;
+        });
+      }
+
+      // Live Text size slider
+      const sizeInput = mount.querySelector('#sizeRangeInput');
+      if (sizeInput) {
+        sizeInput.addEventListener('input', (e) => {
+          state.textSize = Number(e.target.value);
+          mount.querySelector('#sizeVal').textContent = Math.round(state.textSize * 2);
+          const pct = ((state.textSize - 11) / 9) * 100;
+          mount.querySelector('#sizeThumb').style.marginInlineStart = `${Math.min(134, pct * 1.34)}px`;
+        });
+      }
+
+      // Countdown (7 -> 8)
+      if (state.protoScreen === 7) {
+        state.countdown = 3;
+        const cdTimer = setInterval(() => {
+          state.countdown -= 1;
+          const badge = mount.querySelector('.shutter-countdown-number');
+          if (state.countdown > 0 && badge) {
+            badge.textContent = state.countdown;
+          } else {
+            clearInterval(cdTimer);
+            navigateProto(8);
+          }
+        }, 850);
+        state.timers.push(cdTimer);
+      }
+
+      // Active Recording & Smooth Prompter Scroll (8 -> 9)
+      if (state.protoScreen === 8) {
+        state.recSeconds = 0;
+        state.scrollOffset = 0;
+
+        const minusBtn = mount.querySelector('#btnPaceMinus');
+        const plusBtn = mount.querySelector('#btnPacePlus');
+        const paceVal = mount.querySelector('#paceNumber');
+
+        if (minusBtn) minusBtn.addEventListener('click', () => { state.wpm = Math.max(60, state.wpm - 10); paceVal.textContent = state.wpm; });
+        if (plusBtn) plusBtn.addEventListener('click', () => { state.wpm = Math.min(240, state.wpm + 10); paceVal.textContent = state.wpm; });
+
+        const clockTimer = setInterval(() => {
+          state.recSeconds += 1;
+          const digits = mount.querySelector('#recTimerDigits');
+          if (digits) digits.textContent = `0:${String(state.recSeconds).padStart(2, '0')}`;
+        }, 1000);
+
+        const scrollTimer = setInterval(() => {
+          const flow = mount.querySelector('#prompterScrollFlow');
+          if (!flow) return;
+          state.scrollOffset += ((state.wpm / 120) * 14) * 0.05;
+          flow.style.transform = `translateY(-${state.scrollOffset.toFixed(1)}px)`;
+          if (state.scrollOffset >= 48) {
+            clearTimers();
+            navigateProto(9);
+          }
+        }, 50);
+
+        state.timers.push(clockTimer, scrollTimer);
+      }
+    }
+
+    function navigateProto(num) {
+      state.protoScreen = num;
+      renderPrototype();
+    }
+
+    // Tab switcher
+    document.querySelectorAll('[data-view]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-view]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.view = btn.dataset.view;
+        document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`view-${state.view}`).classList.add('active');
+        if (state.view === 'proto') renderPrototype();
+        else clearTimers();
+      });
+    });
+
+    // Language switcher
+    document.getElementById('localeSelect').addEventListener('change', (e) => {
+      state.lang = e.target.value;
+      renderScreensGrid();
+      if (state.view === 'proto') renderPrototype();
+    });
+
+    // Initialize
+    renderScreensGrid();
+  </script>
+</body>
+</html>

@@ -20,3 +20,13 @@ export function titleFor(title: string, text: string): string {
   if (!line) return 'Untitled script';
   return line.length > 40 ? `${line.slice(0, 40).trimEnd()}...` : line;
 }
+
+/** The script on one line, without its opening words when the title already shows them. */
+export function previewOf(title: string, text: string): string {
+  const line = text.trim().replace(/\s+/g, ' ');
+  const shown = title.replace(/\.\.\.$/, '').trim().replace(/\s+/g, ' ');
+  if (!shown || !line.startsWith(shown)) return line;
+  const rest = line.slice(shown.length);
+  // Only drop whole words, so a shortened title does not leave half a word behind.
+  return /^[\p{L}\p{N}]/u.test(rest) ? line : rest.replace(/^[\s.,:;!?-]+/, '');
+}

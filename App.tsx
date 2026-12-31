@@ -13,8 +13,8 @@ import type { Script } from './src/features/scripts/scriptStore';
 type Screen =
   | { name: 'scripts' }
   | { name: 'editor'; script: Script | null }
-  | { name: 'record'; script: Script }
-  | { name: 'review'; script: Script; take: Take };
+  | { name: 'record'; script: Script; from: 'scripts' | 'editor' }
+  | { name: 'review'; script: Script; from: 'scripts' | 'editor'; take: Take };
 
 export default function App() {
   const [screen, setScreen] = useState<Screen>({ name: 'scripts' });
@@ -36,6 +36,7 @@ export default function App() {
           <ScriptsScreen
             onNew={() => setScreen({ name: 'editor', script: null })}
             onOpen={(script) => setScreen({ name: 'editor', script })}
+            onRecord={(script) => setScreen({ name: 'record', script, from: 'scripts' })}
           />
         </>
       );
@@ -46,7 +47,7 @@ export default function App() {
           <ScriptEditor
             script={screen.script}
             onClose={showScripts}
-            onRecord={(script) => setScreen({ name: 'record', script })}
+            onRecord={(script) => setScreen({ name: 'record', script, from: 'editor' })}
           />
         </>
       );
@@ -54,8 +55,12 @@ export default function App() {
       return (
         <RecordScreen
           script={screen.script}
-          onClose={() => setScreen({ name: 'editor', script: screen.script })}
-          onTake={(take) => setScreen({ name: 'review', script: screen.script, take })}
+          onClose={() =>
+            screen.from === 'scripts'
+              ? showScripts()
+              : setScreen({ name: 'editor', script: screen.script })
+          }
+          onTake={(take) => setScreen({ ...screen, name: 'review', take })}
         />
       );
     case 'review':
@@ -63,7 +68,7 @@ export default function App() {
         <ReviewScreen
           title={screen.script.title}
           take={screen.take}
-          onRetake={() => setScreen({ name: 'record', script: screen.script })}
+          onRetake={() => setScreen({ name: 'record', script: screen.script, from: screen.from })}
           onDone={showScripts}
         />
       );

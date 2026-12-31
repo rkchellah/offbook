@@ -2,25 +2,28 @@
 
 The owner owns the final UI/UX and chose the visual style below.
 
-## Style source
-[Plant Care App (Community)](https://www.figma.com/design/nj4svbDp7AfqYJVsR8Me2O/Plant-Care-App--Community-) in Figma. Its three screens map to this app:
+## Style
+The final design is `ai_studio_code.html` in this folder, chosen by the owner on 2026-12-31 (ME-027). Open it in a browser to see all 12 screens. It is drawn at 276 px wide, so the app uses sizes about 1.4 times larger.
 
-| Template | Offbook |
-| --- | --- |
-| My Plants list | My Scripts |
-| Camera scan | Recording |
-| Plant result sheet | Take result |
+- Dark green `#122520` and mint `#C2ECE0` on a near-white page. Red is used only for recording and deleting.
+- `PageStack` draws two page tabs behind the latest script and the first-script prompt.
+- Screens for writing are light. Screens with video are near-black, with the picture in a rounded frame.
+- One filled button per screen: mint on dark surfaces, dark green on light ones.
+- Muted text on light screens is slightly darker than in the design file, so that small text stays readable.
+- The design file uses Inter. The app still uses DM Sans, because Inter needs a new package.
 
-Read from the file: green `#61AF2B`, light green `#EEF7E8`, text `#333333`, 24 bold screen title, 30 bold result heading, 56 high main button with 10 radius, 48 high secondary button with 8 radius. Other tints are estimated by eye. All values live in `src/theme.ts`.
+All values live in `src/theme.ts`.
 
-Differences from the template:
-- Feather icons, with text beside them except on the camera controls
-- A darker green for small text, because the template's green is hard to read at that size
-- No bottom tab bar, because the app has one main area
-- No plant artwork; the result screen plays the take where the template has a photo
+## Screen sizes
+- Phones: content fills the width. The picture takes the height left over by the controls.
+- Tablets, unfolded phones, and landscape windows: light screens stay in a centred 600-wide column, and the picture is never wider than three quarters of its height.
+- The script panel is at most 440 wide, because longer lines make eye movement visible.
+- The script shows three to six lines, depending on the height of the picture and the text size.
+- Takes and test clips always show the whole 9:16 picture.
+- The script ignores Android's font size setting because it has its own. Other text follows it, with a limit on buttons and the recording bar.
 
 ## Logo
-Provisional, awaiting owner review. A camera lens above three script lines, white on dark green `#3E7A14`; it also reads as a person speaking. Files: `assets/icon.png` and the two `assets/android-icon-*` images used by Android's adaptive and themed icons.
+Teal, chosen by the owner. Three stacked script pages; the front one shows a camera lens beside two script lines. The layout is based on a reference image the owner supplied, so check it is distinct enough before publishing the app. Files: `assets/icon.png` and the two `assets/android-icon-*` images used by Android's adaptive and themed icons.
 
 ## Principles
 - The script is the most important thing on the recording screen.
@@ -30,27 +33,24 @@ Provisional, awaiting owner review. A camera lens above three script lines, whit
 
 ## Screens
 ### Scripts
-List of saved scripts and one clear action to add a script. Empty state: prompt to paste the first script.
+The latest script is in front with its opening lines and a Record button; tap its text to edit. Older scripts are listed below with one line each. New adds a script. Empty state: prompt to paste the first script.
 
 ### Script editor
-Title and text, with paste as the main path. Shows estimated reading time at the default pace. Deleting asks for confirmation.
+Title and text written straight on the page, with paste as the main path. Shows estimated reading time at the default pace. Deleting asks for confirmation.
 
 ### Record
-Full-screen front-camera preview with the script near the top.
-- Before recording: drag the script to move it, Adjust (words per minute and text size), Test, and record. The time the script takes is shown under it.
+The front-camera picture in a rounded frame, with the script in a panel at the top and the record button at the bottom. Other controls sit below the picture.
+- Before recording: drag the script to move it, close, reading settings, Test, and the time the script takes. Settings open in a small card with sliders for words per minute and text size.
+- Countdown: the script, the count, and Cancel
 - Test: a 10-second clip that plays straight back and is not saved
-- Countdown: script visible, scroll not started
-- Recording: elapsed time, stop, slower, faster, and tap the script to pause or resume the scroll; other controls hidden
+- Recording: elapsed time, stop, slower, and faster. Tap the script to pause or resume the scroll.
+- End of the script: the last two lines stay, "End of script" shows once there has been time to read them, and recording continues until it is stopped.
 
 ### Review
-Play the take, then save or retake. Retake warns before discarding an unsaved take. Show clear success and failure messages when saving.
+The whole take in a rounded frame, with its title, length, size, and saved state below. Save or record again. Retake warns before discarding an unsaved take. Show clear success and failure messages when saving. Android's own video controls are used so that a take can be skipped through.
 
 ## States to design
 No scripts, permission denied, not enough storage, recording interrupted, save failed, and very long script.
 
 ## Accessibility
 Readable script contrast over any camera background, adjustable text size, labelled controls, and large touch targets. Keep the screen awake while recording.
-
-## Open questions
-- Text background: solid, translucent, or outlined text
-- What the script does when it reaches the end during recording

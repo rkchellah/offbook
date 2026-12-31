@@ -12,7 +12,7 @@ Milestones M01-M40 belonged to the superseded finance plan and are available in 
 
 ## Phase 0: Decisions and design
 - [x] M42 Owner approves or changes the proposed dependencies, script storage, and language (DECISIONS.md).
-- [ ] M43 (style chosen: Plant Care template; built screens await owner review) Owner agrees the design direction for the script list, script editor, and recording screens.
+- [x] M43 (final design chosen 2026-12-31, ME-027) Owner agrees the design direction for the script list, script editor, and recording screens.
 
 ## Phase 1: Recording spike on the owner's phone
 - [x] M44 Scaffold the Expo app after M42 and document exact commands.
@@ -32,8 +32,14 @@ Milestones M01-M40 belonged to the superseded finance plan and are available in 
 - [ ] M51 Handle denied permissions, failed saves, low storage, and interrupted recordings, using the M46 results.
 - [ ] M52 (first APK installed by the owner 2026-12-29; full recording to gallery not yet reported) Build a sideloaded APK and complete a real recording from pasted script to gallery.
 
+- [ ] M54 (built and checked in a browser preview, not yet verified on a phone) Final design on all screens, fitting small phones, large phones, and tablets.
+
 ## Later
 - [ ] M53 Owner chooses the next features after using the first release.
 
 ## Verification
 On 2026-12-29: 13 logic tests, the type check, the Android JavaScript bundle, and Expo Doctor (20 checks) passed. The screens were also checked in a temporary browser preview with a fake camera, fake storage, and a generated test video, so real recording, playback of a real take, keep-awake, gallery saving, and SQLite are untested. The owner installed the first APK and found the UI clean but the script too fast (BUG_LOG.md). The pace, drag, and test-clip changes made after that have only been checked in the browser preview.
+
+On 2026-12-31, after the teal icon and first restyle: 14 logic tests, the type check, the Android JavaScript bundle, and Expo Doctor passed. All screens were viewed in a temporary browser preview with a fake camera, storage, and video. Nothing has been checked on a phone, including the icon.
+
+On 2026-12-31, after the final design (ME-027) and code review fixes (ME-BUG-003 to 005): 19 logic tests, the type check, the Android JavaScript bundle, and Expo Doctor (20 checks) passed. The main screens were viewed in a temporary browser preview with a fake camera, storage, and video, at sizes from 320x568 to 1280x800. Sliders, dragging, pause, resume, and changing pace while recording were also tried there. Not checked on a phone: the editor's Record button above the navigation bar, Back during a test clip, rounded corners over the live camera, touch, the native scroll animation, and spacing around the navigation bar.
