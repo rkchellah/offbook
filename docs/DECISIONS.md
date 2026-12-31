@@ -42,7 +42,7 @@ Saving to the gallery on Android 11 and newer needs no storage permission, becau
 TypeScript. Scripts and reading settings are stored with `expo-sqlite` in `me.db` on the phone.
 
 ## ME-021: Visual style
-**Status: Approved.**
+**Status: Superseded by ME-026.**
 Follow the Plant Care App community template in Figma, chosen by the owner. Values and differences are in DESIGN.md.
 
 ## ME-022: Playback, keep-awake, font, and icons
@@ -68,7 +68,19 @@ Android's automatic backup is off (`allowBackup: false`) so scripts are not copi
 **Status: Approved.**
 The app is called Offbook, replacing Me. The Android ID `com.rkchellah.me`, the Expo project `me`, the database `me.db`, and the ME- numbers stay the same, so updates install over the current app and keep saved scripts. Whether the name is already in use elsewhere has not been checked.
 
+## ME-026: Teal icon and new visual style
+**Status: Icon colour approved, 2026-12-31. Screen style superseded by ME-027.**
+The owner chose the teal icon and asked for a more premium look because the template-based screens felt generic. The new style is built from the icon and described in DESIGN.md. No packages were added. A script can now be recorded straight from the script list; closing the camera then returns to the list.
+
+## ME-027: Final design and screen sizes
+**Status: Chosen by the owner, 2026-12-31.**
+The final design is `docs/ai_studio_code.html`. The owner also asked for the app to fit any screen. Layout rules are in DESIGN.md. No packages were added: the sliders are built with React Native, and the rounded corners are drawn over the picture because Android may not clip live video.
+
+The script background is a nearly solid panel. At the end of the script, the last two lines stay and recording continues.
+
 ## Open decisions
+- Inter, the font in the design file, which needs `@expo-google-fonts/inter` in place of DM Sans
+- Exact spacing around Android's navigation bar, which needs `react-native-safe-area-context`. A fixed 48 is used now, so phones with gesture navigation have some extra space at the bottom.
 - Deleting test clips and discarded takes at once, which needs `expo-file-system`
 - Routing
 - Test tools beyond Node's built-in runner

@@ -1,17 +1,22 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  changeFontSize,
   changePace,
+  clampTop,
   endOffset,
   formatTime,
   MAX_PACE,
   MIN_PACE,
+  offsetAfter,
+  popoverTop,
+  readingHeight,
   readingSeconds,
   remainingMs,
   scriptPosition,
   scriptTop,
   scrollSpeed,
+  valueAt,
+  visibleLines,
 } from './scroll.ts';
 
 test('pausing part way does not change the total reading time', () => {
@@ -48,19 +53,21 @@ test('a script with no words still has a usable speed', () => {
 });
 
 test('the script stays between the camera and the controls', () => {
-  assert.equal(scriptTop(0, 400, 400), 0);
-  assert.equal(scriptTop(1, 400, 400), 400);
-  assert.equal(scriptTop(1, 400, 250), 250);
-  assert.equal(scriptTop(1, 400, -20), 0);
+  assert.equal(scriptTop(0, 400), 0);
+  assert.equal(scriptTop(1, 400), 400);
+  assert.equal(scriptTop(1, 0), 0);
+  assert.equal(clampTop(-20, 400), 0);
+  assert.equal(clampTop(500, 400), 400);
   assert.equal(scriptPosition(100, 400), 0.25);
   assert.equal(scriptPosition(900, 400), 1);
   assert.equal(scriptPosition(50, 0), 0);
 });
 
-test('empty and one-line scripts do not scroll', () => {
+test('scripts of up to two lines do not scroll', () => {
   assert.equal(endOffset(0, 40), 0);
   assert.equal(endOffset(40, 40), 0);
-  assert.equal(endOffset(400, 40), 360);
+  assert.equal(endOffset(80, 40), 0);
+  assert.equal(endOffset(400, 40), 320);
 });
 
 test('time is shown as minutes and seconds', () => {
@@ -70,7 +77,35 @@ test('time is shown as minutes and seconds', () => {
 });
 
 test('text size stays within its limits', () => {
-  assert.equal(changeFontSize(28, 1), 32);
-  assert.equal(changeFontSize(20, -1), 20);
-  assert.equal(changeFontSize(44, 1), 44);
+  const sizes = { min: 20, max: 44, step: 4 };
+  assert.equal(valueAt(0.35, sizes), 28);
+  assert.equal(valueAt(-1, sizes), 20);
+  assert.equal(valueAt(2, sizes), 44);
+});
+
+test('changing pace part way keeps the rest of the script at the new pace', () => {
+  const end = 1000;
+  const reached = offsetAfter(0, end, 40, 10_000);
+  assert.equal(reached, 400);
+  assert.equal(remainingMs(reached, end, 60), 10_000);
+  assert.equal(offsetAfter(reached, end, 60, 60_000), end);
+});
+
+test('at least three whole lines show on any screen and at any text size', () => {
+  for (const frame of [200, 420, 660, 750, 1150]) {
+    for (const size of [20, 28, 44]) {
+      const line = Math.round(size * 1.34);
+      const height = readingHeight(frame, line);
+      const lines = visibleLines(height, line);
+      assert.ok(lines >= 3 && lines <= 6);
+      assert.ok(lines * line <= height);
+    }
+  }
+});
+
+test('settings stay inside the picture wherever the script is', () => {
+  assert.equal(popoverTop(700, 12, 240, 180), 260);
+  assert.equal(popoverTop(700, 350, 240, 180), 162);
+  assert.equal(popoverTop(400, 12, 240, 180), 212);
+  assert.equal(popoverTop(150, 12, 240, 180), 8);
 });

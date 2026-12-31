@@ -9,7 +9,7 @@
     "android": {
       "package": "com.rkchellah.me",
       "adaptiveIcon": {
-        "backgroundColor": "#3E7A14",
+        "backgroundColor": "#BDEBE3",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },

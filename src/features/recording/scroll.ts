@@ -17,13 +17,14 @@ export function scrollSpeed(textHeight: number, words: number, pace: number): nu
   return textHeight / readingSeconds(Math.max(1, words), pace);
 }
 
-/**
- * Distance of the script from its highest position.
- * `position` runs from 0 (next to the camera) to 1 (just above the record button).
- * `room` is the space free right now, which is smaller while a panel is open.
- */
-export function scriptTop(position: number, travel: number, room: number): number {
-  return Math.max(0, Math.min(position * travel, room));
+/** Keeps the script between the camera and the record button, `travel` apart. */
+export function clampTop(top: number, travel: number): number {
+  return Math.max(0, Math.min(top, travel));
+}
+
+/** Distance from the highest position, for a position from 0 (by the camera) to 1. */
+export function scriptTop(position: number, travel: number): number {
+  return clampTop(position * travel, travel);
 }
 
 /** The reverse of scriptTop, for saving where a drag ended. */
@@ -31,13 +32,50 @@ export function scriptPosition(top: number, travel: number): number {
   return travel <= 0 ? 0 : Math.min(1, Math.max(0, top / travel));
 }
 
-export function changeFontSize(size: number, steps: number): number {
-  return Math.min(44, Math.max(20, size + steps * 4));
+export const MIN_FONT_SIZE = 20;
+export const MAX_FONT_SIZE = 44;
+export const FONT_SIZE_STEP = 4;
+
+export type Range = { min: number; max: number; step: number };
+
+/** The allowed value nearest to a point along a slider, from 0 to 1. */
+export function valueAt(fraction: number, { min, max, step }: Range): number {
+  const steps = Math.round((fraction * (max - min)) / step);
+  return Math.min(max, Math.max(min, min + steps * step));
 }
 
-/** Furthest offset: the last line stops at the top of the reading area. */
+/** Height of the reading area. It follows the picture, so short screens keep room for the face. */
+export function readingHeight(frameHeight: number, lineHeight: number): number {
+  return Math.max(Math.round(frameHeight * 0.22), lineHeight * 3);
+}
+
+/** Whole lines that fit, up to six. */
+export function visibleLines(height: number, lineHeight: number): number {
+  return Math.min(6, Math.floor(height / lineHeight));
+}
+
+/** Puts the settings under the script, or above it when there is no room below. */
+export function popoverTop(
+  frameHeight: number,
+  panelTop: number,
+  panelHeight: number,
+  height: number,
+): number {
+  const gap = 8;
+  const below = panelTop + panelHeight + gap;
+  if (below + height + gap <= frameHeight) return below;
+  const above = panelTop - gap - height;
+  return above >= gap ? above : Math.max(gap, frameHeight - gap - height);
+}
+
+/** Furthest offset: the last two lines stop at the top of the reading area. */
 export function endOffset(textHeight: number, lineHeight: number): number {
-  return Math.max(0, textHeight - lineHeight);
+  return Math.max(0, textHeight - lineHeight * 2);
+}
+
+/** Where the script has reached after scrolling for some time. */
+export function offsetAfter(offset: number, end: number, speed: number, ms: number): number {
+  return Math.min(end, offset + (speed * ms) / 1000);
 }
 
 /** Milliseconds needed to scroll from the current offset to the end. */

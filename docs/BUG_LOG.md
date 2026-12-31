@@ -18,3 +18,9 @@ Record confirmed Offbook app defects here.
 - **Fix:** Pace is now in words per minute, 120 by default, and scroll speed is worked out from the text's height and word count. Pace can also be changed while recording.
 - **Prevention and verification:** A test checks that a script takes its word count divided by the pace at different text heights. Not yet confirmed on the phone.
 
+### ME-BUG-002: changing pace while recording gives the wrong speed
+- **Date:** 2026-12-31
+- **Symptom and reproduction:** Found by reading the code, not seen on a phone. Tap Slower or Faster part way through a recording. The script could move much more slowly than the pace shown.
+- **Cause and evidence:** The next scroll started before the native animation had reported its current position, because React Native returns that value asynchronously. The time left was worked out from an old position.
+- **Fix:** The position is worked out from elapsed time and speed.
+- **Prevention and verification:** A test covers a change of pace part way. In a browser preview, going from 120 to 130 words a minute raised the measured speed by about 9%. Not yet confirmed on the phone.
