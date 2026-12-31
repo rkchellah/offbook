@@ -54,18 +54,22 @@ export function visibleLines(height: number, lineHeight: number): number {
   return Math.min(6, Math.floor(height / lineHeight));
 }
 
-/** Puts the settings under the script, or above it when there is no room below. */
+/**
+ * Puts the settings under the script, or above it when there is no room below.
+ * `bottom` is the lowest point they may reach, just above the record button. When neither side
+ * has room they cover part of the script instead of the button.
+ */
 export function popoverTop(
-  frameHeight: number,
+  bottom: number,
   panelTop: number,
   panelHeight: number,
   height: number,
 ): number {
   const gap = 8;
   const below = panelTop + panelHeight + gap;
-  if (below + height + gap <= frameHeight) return below;
+  if (below + height <= bottom) return below;
   const above = panelTop - gap - height;
-  return above >= gap ? above : Math.max(gap, frameHeight - gap - height);
+  return above >= gap ? above : Math.max(gap, bottom - height);
 }
 
 /** Furthest offset: the last two lines stop at the top of the reading area. */

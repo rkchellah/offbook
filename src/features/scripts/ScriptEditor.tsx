@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Alert,
   BackHandler,
+  Keyboard,
   KeyboardAvoidingView,
   StyleSheet,
   Text,
@@ -19,6 +20,7 @@ export function ScriptEditor({ script, onClose, onRecord }: Props) {
   const [title, setTitle] = useState(script?.title ?? '');
   const [body, setBody] = useState(script?.body ?? '');
   const [busy, setBusy] = useState(false);
+  const [typing, setTyping] = useState(false);
   const changed = title !== (script?.title ?? '') || body !== (script?.body ?? '');
   const empty = !body.trim();
 
@@ -38,6 +40,15 @@ export function ScriptEditor({ script, onClose, onRecord }: Props) {
     });
     return () => subscription.remove();
   });
+
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () => setTyping(true));
+    const hidden = Keyboard.addListener('keyboardDidHide', () => setTyping(false));
+    return () => {
+      shown.remove();
+      hidden.remove();
+    };
+  }, []);
 
   async function save(next: (saved: Script) => void) {
     setBusy(true);
@@ -66,7 +77,8 @@ export function ScriptEditor({ script, onClose, onRecord }: Props) {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior="padding">
-      <View style={styles.column}>
+      {/* KeyboardAvoidingView replaces its own bottom padding, so the space is set here. */}
+      <View style={[styles.column, { paddingBottom: typing ? 12 : space.bottom }]}>
         <View style={styles.header}>
           <Button label="Back" icon="arrow-left" iconOnly kind="plain" onPress={close} />
           <View style={styles.headerEnd}>
@@ -124,7 +136,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.page,
     paddingTop: space.top - 4,
-    paddingBottom: space.bottom,
   },
   column: {
     flex: 1,

@@ -103,9 +103,23 @@ test('at least three whole lines show on any screen and at any text size', () =>
   }
 });
 
-test('settings stay inside the picture wherever the script is', () => {
-  assert.equal(popoverTop(700, 12, 240, 180), 260);
-  assert.equal(popoverTop(700, 350, 240, 180), 162);
-  assert.equal(popoverTop(400, 12, 240, 180), 212);
-  assert.equal(popoverTop(150, 12, 240, 180), 8);
+test('settings stay clear of the record button wherever the script is', () => {
+  const panel = 214;
+  const height = 168;
+  // Space above the record button, from a small phone to a tablet.
+  for (const bottom of [354, 420, 572, 640, 1040]) {
+    for (let top = 12; top <= bottom - panel; top += 1) {
+      const settings = popoverTop(bottom, top, panel, height);
+      assert.ok(settings >= 8 && settings + height <= bottom, `${bottom}: ${top}`);
+    }
+  }
+});
+
+test('settings go below the script first, then above it', () => {
+  assert.equal(popoverTop(572, 12, 214, 168), 234);
+  assert.equal(popoverTop(572, 218, 214, 168), 42);
+});
+
+test('settings too tall for the space start at the top', () => {
+  assert.equal(popoverTop(100, 12, 214, 168), 8);
 });

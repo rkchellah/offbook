@@ -157,12 +157,16 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (testUri) {
+        closeTest();
+        return true;
+      }
       if (stage === 'ready') adjusting ? setAdjusting(false) : onClose();
       if (stage === 'countdown') setStage('ready');
       return true; // Back does nothing while recording, so a take is not lost by accident.
     });
     return () => subscription.remove();
-  }, [stage, adjusting, onClose]);
+  }, [stage, adjusting, testUri, onClose]);
 
   function moveTo(target: number) {
     const now = latest.current;
@@ -398,7 +402,7 @@ export function RecordScreen({ script, onClose, onTake }: Props) {
           <View
             style={[
               styles.overlay,
-              { top: popoverTop(frameHeight, panelTop, panelHeight, settingsHeight) },
+              { top: popoverTop(frameHeight - SHUTTER_AREA, panelTop, panelHeight, settingsHeight) },
               settingsHeight === 0 && styles.unmeasured,
             ]}
             onLayout={(event) => setSettingsHeight(event.nativeEvent.layout.height)}
